@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গণিত দক্ষতা রেকর্ড ও লাইভ রিপোর্ট</title>
+    <style>
+        body { font-family: sans-serif; padding: 10px; background: #f4f7f6; color: #333; margin: 0; }
+        .container { max-width: 650px; margin: 0 auto; background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        .school-header { text-align: center; background: #34495e; color: white; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+        .school-header h2 { margin: 0; font-size: 20px; }
+        .school-header p { margin: 5px 0 0 0; font-size: 13px; opacity: 0.9; }
+        
+        h3 { text-align: center; margin: 5px 0 12px 0; color: #2c3e50; font-size: 15px; border-bottom: 2px solid #eee; padding-bottom: 5px; }
+        
+        .form-box { background: #fff; padding: 12px; border: 2px solid #34495e; border-radius: 8px; margin-bottom: 12px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .full-width { grid-column: span 2; }
+        
+        label { font-weight: bold; font-size: 13px; display: block; margin-top: 4px; color: #444; }
+        input, select { width: 100%; padding: 9px; margin: 3px 0; font-size: 14px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+        .btn { width: 100%; padding: 10px; font-size: 13px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; text-align: center; }
+        .btn-add { background: #2ecc71; color: white; grid-column: span 2; font-size: 15px; padding: 12px; }
+        .btn-export { background: #3498db; color: white; }
+        .btn-pdf { background: #e67e22; color: white; }
+        .btn-blank { background: #9b59b6; color: white; }
+        .btn-blank-pdf { background: #1abc9c; color: white; }
+        .btn-clear { background: #e74c3c; color: white; }
+        .btn-cancel { background: #95a5a6; color: white; display: none; grid-column: span 2; }
+        
+        .filter-card { background: #fff; padding: 10px; border: 2px dashed #3498db; border-radius: 8px; margin-bottom: 12px; text-align: center; }
+        .filter-card label { display: inline-block; font-size: 14px; margin-right: 10px; }
+        .filter-card select { width: auto; display: inline-block; padding: 6px 20px; font-weight: bold; color: #2c3e50; }
+
+        .report-section { background: #eef2f3; padding: 10px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #dcdde1; }
+        .report-title { font-weight: bold; font-size: 13px; color: #2c3e50; text-align: center; margin-bottom: 8px; }
+        .report-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .report-row { background: white; padding: 8px; border-radius: 6px; border-left: 5px solid #ccc; }
+        .row-title { font-weight: bold; font-size: 13px; margin-bottom: 6px; display: block; }
+        
+        .stat-buttons-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+        .stat-btn { padding: 10px 2px; font-size: 13px; font-weight: bold; color: white; border-radius: 5px; cursor: pointer; text-align: center; border: none; }
+        
+        .table-box-fixed { max-height: 400px; overflow: auto; border: 1px solid #ddd; border-radius: 6px; margin-top: 5px; background: white; }
+        table { width: 100%; border-collapse: collapse; min-width: 580px; }
+        th, td { border: 1px solid #ddd; padding: 8px 4px; text-align: center; font-size: 12px; }
+        th { background: #34495e; color: white; position: sticky; top: 0; z-index: 10; } 
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        
+        .badge { padding: 2px 5px; border-radius: 6px; font-size: 10px; font-weight: bold; color: white; display: inline-block; }
+        .bg-success { background: #2ecc71; }
+        .bg-warning { background: #f1c40f; color: black; }
+        .bg-danger { background: #e74c3c; }
+        
+        .action-btn { padding: 4px 6px; font-size: 11px; border: none; border-radius: 4px; cursor: pointer; margin: 1px; color: white; }
+        .edit-btn { background: #f39c12; }
+        .del-btn { background: #e74c3c; }
+        
+        .filter-status { background: #2c3e50; color: white; padding: 8px; font-size: 12px; border-radius: 4px; display: none; margin-bottom: 8px; font-weight: bold; }
+        
+        .developer-footer { text-align: center; margin-top: 25px; padding-top: 15px; border-top: 1px dashed #ccc; font-size: 12px; color: #555; line-height: 1.6; }
+        
+        /* পিডিএফ প্রিন্ট মার্জিন ও মাল্টি-পেজ ফিক্স */
+        .pdf-mode { padding: 0px !important; margin: 0px !important; background: white !important; width: 100% !important; max-width: 100% !important; box-shadow: none !important; }
+        .pdf-mode .table-box-fixed { max-height: none !important; overflow: visible !important; height: auto !important; border: none !important; }
+        .pdf-mode table { min-width: 100% !important; width: 100% !important; page-break-inside: auto; border-collapse: collapse; }
+        .pdf-mode tr { page-break-inside: avoid !important; page-break-after: auto !important; }
+        .pdf-mode thead { display: table-header-group !important; } /* প্রতি পেজে টেবিল হেডার রিপিট হবে */
+        .pdf-only-footer { display: none; width: 100%; font-family: sans-serif; margin-top: 20px; page-break-inside: avoid !important; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+    <div class="school-header">
+        <h2>বগইর সরকারি প্রাথমিক বিদ্যালয়</h2>
+        <p>আশুগঞ্জ, ব্রাহ্মণবাড়িয়া</p>
+    </div>
+    
+    <h3>📊 গাণিতিক দক্ষতা রেকর্ড ও মূল্যায়ন ড্যাশবোর্ড</h3>
+    
+    <div class="form-box">
+        <input type="hidden" id="editIndex" value="-1">
+        <div class="form-grid">
+            <div>
+                <label for="r">রোল নম্বর (আবশ্যিক):</label>
+                <input type="number" id="r" placeholder="রোল...">
+            </div>
+            <div>
+                <label for="c">শ্রেণি:</label>
+                <select id="c">
+                    <option value="৩য়">৩য়</option>
+                    <option value="৪র্থ">৪র্থ</option>
+                    <option value="৫ম">৫ম</option>
+                </select>
+            </div>
+            <div class="full-width">
+                <label for="n">শিক্ষার্থীর নাম (ঐচ্ছিক/অবসর সময়ে পূরণীয়):</label>
+                <input type="text" id="n" placeholder="সঠিক নাম লিখুন...">
+            </div>
+            <div>
+                <label for="a">যোগ (+):</label>
+                <select id="a"><option value="দক্ষ">দক্ষ</option><option value="চলমান">চলমান</option><option value="অদক্ষ">অদক্ষ</option></select>
+            </div>
+            <div>
+                <label for="s">বিয়োগ (-):</label>
+                <select id="s"><option value="দক্ষ">দক্ষ</option><option value="চলমান">চলমান</option><option value="অদক্ষ">অদক্ষ</option></select>
+            </div>
+            <div>
+                <label for="m">গুণ (×):</label>
+                <select id="m"><option value="দক্ষ">দক্ষ</option><option value="চলমান">চলমান</option><option value="অদক্ষ">অদক্ষ</option></select>
+            </div>
+            <div>
+                <label for="d">ভাগ (÷):</label>
+                <select id="d"><option value="দক্ষ">দক্ষ</option><option value="চলমান">চলমান</option><option value="অদক্ষ">অদক্ষ</option></select>
+            </div>
+        </div>
+        
+        <div class="btn-grid">
+            <button class="btn btn-add" id="submitBtn" onclick="saveRecord()">লিস্টে যোগ করুন</button>
+            <button class="btn btn-export" onclick="exportToExcel(false)">Excel ফাইল</button>
+            <button class="btn btn-pdf" onclick="exportToPDF(false)">PDF রিপোর্ট</button>
+            <button class="btn btn-blank" onclick="exportToExcel(true)">ব্লাংক শীট (Excel)</button>
+            <button class="btn btn-blank-pdf" onclick="exportToPDF(true)">ব্লাংক শীট (PDF)</button>
+            <button class="btn btn-clear" onclick="clearAll()">সব মুছুন</button>
+            <button class="btn btn-cancel" id="cancelBtn" onclick="resetForm()">বাতিল</button>
+        </div>
+    </div>
+
+    <div class="filter-card">
+        <label for="viewClass">🔍 <b>প্রদর্শন করুন (শ্রেণি ভিত্তিক):</b></label>
+        <select id="viewClass" onchange="displayRecords()">
+            <option value="সব">সব শ্রেণি একত্রে</option>
+            <option value="৩য়">৩য় শ্রেণি</option>
+            <option value="৪র্থ">৪র্থ শ্রেণি</option>
+            <option value="৫ম">৫ম শ্রেণি</option>
+        </select>
+    </div>
+
+    <div class="report-section">
+        <div class="report-title">📊 ফিল্টার বোর্ড (তালিকা দেখতে বাটনে ক্লিক করুন)</div>
+        <div class="report-grid">
+            <div class="report-row" style="border-left-color: #2ecc71;">
+                <span class="row-title" style="color:#2ecc71;">🟢 দক্ষ শিক্ষার্থীর সংখ্যা</span>
+                <div class="stat-buttons-container">
+                    <button class="stat-btn bg-success" onclick="filterTable('add', 'দক্ষ')">+ (<span id="s_ad">0</span>)</button>
+                    <button class="stat-btn bg-success" onclick="filterTable('sub', 'দক্ষ')">- (<span id="s_sd">0</span>)</button>
+                    <button class="stat-btn bg-success" onclick="filterTable('mul', 'দক্ষ')">× (<span id="s_md">0</span>)</button>
+                    <button class="stat-btn bg-success" onclick="filterTable('div', 'দক্ষ')">÷ (<span id="s_dd">0</span>)</button>
+                </div>
+            </div>
+            <div class="report-row" style="border-left-color: #f1c40f;">
+                <span class="row-title" style="color:#f39c12;">🟡 চলমান শিক্ষার্থীর সংখ্যা</span>
+                <div class="stat-buttons-container">
+                    <button class="stat-btn bg-warning" onclick="filterTable('add', 'চলমান')">+ (<span id="s_ac">0</span>)</button>
+                    <button class="stat-btn bg-warning" onclick="filterTable('sub', 'চলমান')">- (<span id="s_sc">0</span>)</button>
+                    <button class="stat-btn bg-warning" onclick="filterTable('mul', 'চলমান')">× (<span id="s_mc">0</span>)</button>
+                    <button class="stat-btn bg-warning" onclick="filterTable('div', 'চলমান')">÷ (<span id="s_dc">0</span>)</button>
+                </div>
+            </div>
+            <div class="report-row" style="border-left-color: #e74c3c;">
+                <span class="row-title" style="color:#e74c3c;">🔴 অদক্ষ শিক্ষার্থীর সংখ্যা</span>
+                <div class="stat-buttons-container">
+                    <button class="stat-btn bg-danger" onclick="filterTable('add', 'অদক্ষ')">+ (<span id="s_ao">0</span>)</button>
+                    <button class="stat-btn bg-danger" onclick="filterTable('sub', 'অদক্ষ')">- (<span id="s_so">0</span>)</button>
+                    <button class="stat-btn bg-danger" onclick="filterTable('mul', 'অদক্ষ')">× (<span id="s_mo">0</span>)</button>
+                    <button class="stat-btn bg-danger" onclick="filterTable('div', 'অদক্ষ')">÷ (<span id="s_do">0</span>)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="filterIndicator" class="filter-status">
+        <span id="filterText"></span>
+        <button style="float:right; background:white; color:#2c3e50; border:none; padding:4px 8px; font-size:11px; border-radius:3px; cursor:pointer; font-weight:bold;" onclick="displayRecords()">ফিল্টার সরান</button>
+        <div style="clear:both;"></div>
+    </div>
+
+    <div id="pdfArea">
+        <div id="pdfHeader" style="display:none; text-align:center; font-family:sans-serif; margin-bottom:15px; padding-top:0px;">
+            <h2 style="margin:0; font-size:22px; color:#2c3e50; font-weight: bold;">বগইর সরকারি প্রাথমিক বিদ্যালয়</h2>
+            <p style="margin:4px 0; font-size:14px; color:#555;">আশুগঞ্জ, ব্রাহ্মণবাড়িয়া</p>
+            <h3 style="border:none; margin: 6px 0; font-size:16px; color:#111; font-weight: bold;" id="pdfTitle">শিক্ষার্থীদের গাণিতিক দক্ষতা রিপোর্ট শীট</h3>
+            <hr style="border:0; border-top:2px solid #333; margin:5px 0;">
+        </div>
+
+        <div class="table-box-fixed" id="tableBox">
+            <table id="t">
+                <thead>
+                    <tr>
+                        <th style="width: 7%;">ক্র:</th>
+                        <th style="width: 10%;">রোল</th>
+                        <th style="width: 12%;">শ্রেণি</th>
+                        <th>নাম</th>
+                        <th>যোগ</th>
+                        <th>বিয়োগ</th>
+                        <th>গুণ</th>
+                        <th>ভাগ</th>
+                        <th class="no-pdf" style="width: 20%;">অ্যাকশন</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+            </table>
+        </div>
+
+        <div id="pdfFooter" class="pdf-only-footer">
+            <table style="width:100%; border:none; margin-top:30px; min-width:100%; background:none;">
+                <tr style="background:none;">
+                    <td style="border:none; text-align:left; width:45%; font-size:13px; vertical-align:bottom; padding:0; color:#333;">
+                        <br><br>---------------------------------------<br>
+                        <strong>শ্রেণি শিক্ষকের স্বাক্ষর</strong>
+                    </td>
+                    <td style="border:none; text-align:right; width:55%; font-size:13px; line-height:1.6; padding:0; color:#333;">
+                        <strong>প্রতিবেদন ও কারিগরি সহায়তায়:</strong><br>
+                        <strong>মোঃ তাফাজ্জল হোসেন</strong><br>
+                        প্রধান শিক্ষক (ভারপ্রাপ্ত)<br>
+                        বগইর সরকারি প্রাথমিক বিদ্যালয়<br>
+                        আশুগঞ্জ, ব্রাহ্মণবাড়িয়া।
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="developer-footer">
+        <strong>কারিগরি সহায়তায় ও ডেভলপার:</strong><br>
+        মোঃ তাফাজ্জল হোসেন, প্রধান শিক্ষক (ভারপ্রাপ্ত)<br>
+        বগইর সরকারি প্রাথমিক বিদ্যালয়, আশুগঞ্জ, ব্রাহ্মণবাড়িয়া।
+    </div>
+</div>
+
+<script>
+    window.onload = function() { displayRecords(); };
+
+    function getBadge(val) {
+        if(!val || val === '---') return "";
+        if(val === 'দক্ষ') return `<span class="badge bg-success">দক্ষ</span>`;
+        if(val === 'চলমান') return `<span class="badge bg-warning">চলমান</span>`;
+        return `<span class="badge bg-danger">অদক্ষ</span>`;
+    }
+
+    function saveRecord() {
+        let r = document.getElementById('r').value.trim();
+        let c = document.getElementById('c').value;
+        let n = document.getElementById('n').value.trim();
+        if(!n || n === "undefined" || n === "") n = "---";
+        let a = document.getElementById('a').value;
+        let s = document.getElementById('s').value;
+        let m = document.getElementById('m').value;
+        let d = document.getElementById('d').value;
+        let editIndex = parseInt(document.getElementById('editIndex').value);
+
+        if (!r) { alert('দয়া করে রোল নম্বর দিন'); return; }
+
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        
+        if (editIndex === -1) {
+            if(records.some(item => parseInt(item.roll) === parseInt(r) && (item.grade || "৩য়") === c)) {
+                alert('এই শ্রেণিতে এই রোল নম্বরটি ইতিমধ্যে তালিকায় আছে!');
+                return;
+            }
+            records.push({ roll: parseInt(r), grade: c, name: n, add: a, sub: s, mul: m, div: d });
+        } else {
+            records[editIndex] = { roll: parseInt(r), grade: c, name: n, add: a, sub: s, mul: m, div: d };
+        }
+
+        localStorage.setItem('math_records', JSON.stringify(records));
+        displayRecords();
+        resetForm();
+    }
+
+    function displayRecords() {
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        document.getElementById('filterIndicator').style.display = 'none';
+        
+        records.forEach(item => {
+            if(!item.grade) item.grade = "৩য়";
+            if(!item.name || item.name === "undefined") item.name = "---";
+        });
+
+        records.sort((x, y) => {
+            let gX = x.grade || "৩য়";
+            let gY = y.grade || "৩য়";
+            if(gX !== gY) return gX.localeCompare(gY);
+            return parseInt(x.roll) - parseInt(y.roll);
+        });
+        localStorage.setItem('math_records', JSON.stringify(records));
+
+        let selectedClass = document.getElementById('viewClass').value;
+        let filteredRecords = selectedClass === "সব" ? records : records.filter(item => item.grade === selectedClass);
+        
+        calculateReport(filteredRecords);
+        renderTable(filteredRecords);
+    }
+
+    function calculateReport(records) {
+        let counts = { ad:0, ac:0, ao:0, sd:0, sc:0, so:0, md:0, mc:0, mo:0, dd:0, dc:0, do:0 };
+        records.forEach(item => {
+            if(item.add==='দক্ষ') counts.ad++; else if(item.add==='চলমান') counts.ac++; else if(item.add==='অদক্ষ') counts.ao++;
+            if(item.sub==='দক্ষ') counts.sd++; else if(item.sub==='চলমান') counts.sc++; else if(item.sub==='অদক্ষ') counts.so++;
+            if(item.mul==='দক্ষ') counts.md++; else if(item.mul==='চলমান') counts.mc++; else if(item.mul==='অদক্ষ') counts.mo++;
+            if(item.div==='দক্ষ') counts.dd++; else if(item.div==='চলমান') counts.dc++; else if(item.div==='অদক্ষ') counts.do++;
+        });
+        for (let key in counts) { 
+            let el = document.getElementById('s_' + key);
+            if(el) el.innerText = counts[key]; 
+        }
+    }
+
+    function renderTable(recordsList) {
+        let allRecords = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        let tbody = document.getElementById('tbody');
+        tbody.innerHTML = '';
+
+        recordsList.forEach(function(item) {
+            let actualIndex = allRecords.findIndex(ori => parseInt(ori.roll) === parseInt(item.roll) && ori.grade === item.grade);
+            tbody.innerHTML += `<tr>
+                <td>${actualIndex + 1}</td>
+                <td style="font-weight:bold; color:#2c3e50;">${item.roll}</td>
+                <td style="font-weight:bold; color:#34495e;">${item.grade}</td>
+                <td style="text-align:left; font-size:12px; font-weight:bold;">${item.name}</td>
+                <td>${getBadge(item.add)}</td>
+                <td>${getBadge(item.sub)}</td>
+                <td>${getBadge(item.mul)}</td>
+                <td>${getBadge(item.div)}</td>
+                <td class="no-pdf">
+                    <button class="action-btn edit-btn" onclick="editRecord(${actualIndex})">এডিট</button>
+                    <button class="action-btn del-btn" onclick="deleteRecord(${actualIndex})">মুছুন</button>
+                </td>
+            </tr>`;
+        });
+    }
+
+    function filterTable(field, status) {
+        let selectedClass = document.getElementById('viewClass').value;
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        
+        let baseRecords = selectedClass === "সব" ? records : records.filter(item => item.grade === selectedClass);
+        let filtered = baseRecords.filter(item => item[field] === status);
+        
+        let symbols = { add: 'যোগ (+)', sub: 'বিয়োগ (-)', mul: 'গুণ (×)', div: 'ভাগ (÷)' };
+        document.getElementById('filterText').innerText = `ফিল্টার (${selectedClass}): ${symbols[field]} -> ${status} (${filtered.length} জন)`;
+        document.getElementById('filterIndicator').style.display = 'block';
+        
+        renderTable(filtered);
+    }
+
+    function editRecord(index) {
+        let records = JSON.parse(localStorage.getItem('math_records'));
+        let item = records[index];
+
+        document.getElementById('r').value = item.roll;
+        document.getElementById('c').value = item.grade;
+        document.getElementById('n').value = (item.name === "---" || item.name === "undefined") ? "" : item.name;
+        document.getElementById('a').value = item.add;
+        document.getElementById('s').value = item.sub;
+        document.getElementById('m').value = item.mul;
+        document.getElementById('d').value = item.div;
+        
+        document.getElementById('editIndex').value = index;
+        document.getElementById('submitBtn').innerText = 'আপডেট করুন';
+        document.getElementById('submitBtn').style.background = '#f39c12';
+        document.getElementById('cancelBtn').style.display = 'block';
+        
+        window.scrollTo({top: 0, behavior: 'smooth'});
+        document.getElementById('r').focus();
+    }
+
+    function resetForm() {
+        document.getElementById('r').value = '';
+        document.getElementById('n').value = '';
+        document.getElementById('a').value = 'দক্ষ';
+        document.getElementById('s').value = 'দক্ষ';
+        document.getElementById('m').value = 'দক্ষ';
+        document.getElementById('d').value = 'দক্ষ';
+        document.getElementById('editIndex').value = "-1";
+        document.getElementById('submitBtn').innerText = 'লিস্টে যোগ করুন';
+        document.getElementById('submitBtn').style.background = '#2ecc71';
+        document.getElementById('cancelBtn').style.display = 'none';
+    }
+
+    function deleteRecord(index) {
+        if (confirm('এই রেকর্ডটি মুছে ফেলতে চান?')) {
+            let records = JSON.parse(localStorage.getItem('math_records'));
+            records.splice(index, 1);
+            localStorage.setItem('math_records', JSON.stringify(records));
+            displayRecords();
+            resetForm();
+        }
+    }
+
+    function clearAll() {
+        if (confirm('আপনি কি নিশ্চিত যে সমস্ত রেকর্ড একসাথে মুছে ফেলতে চান?')) {
+            localStorage.removeItem('math_records');
+            displayRecords();
+            resetForm();
+        }
+    }
+
+    function exportToExcel(isBlankSheet) {
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        if(!isBlankSheet && records.length === 0) { alert('ডাউনলোড করার মতো কোনো ডাটা নেই!'); return; }
+        
+        let htmlData = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"></head>
+        <body>
+        <table border="1">
+            <tr style="background:#34495e; color:white; font-weight:bold;">
+                <th>Sl No</th>
+                <th>Roll No</th>
+                <th>Class</th>
+                <th>Student Name</th>
+                <th>Addition (+)</th>
+                <th>Subtraction (-)</th>
+                <th>Multiplication (x)</th>
+                <th>Division (/)</th>
+            </tr>`;
+        
+        if (isBlankSheet) {
+            let sl = 1;
+            ["৩য়", "৪র্থ", "৫ম"].forEach(cls => {
+                for(let i=1; i<=40; i++) {
+                    let match = records.find(r => r.grade === cls && parseInt(r.roll) === i);
+                    let nameStr = (match && match.name && match.name !== "---") ? match.name : "";
+                    htmlData += `<tr>
+                        <td>${sl++}</td>
+                        <td>${i}</td>
+                        <td>${cls}</td>
+                        <td>${nameStr}</td>
+                        <td></td><td></td><td></td><td></td>
+                    </tr>`;
+                }
+            });
+        } else {
+            records.forEach(function(item, index) {
+                htmlData += `<tr>
+                    <td>${index + 1}</td>
+                    <td>${item.roll}</td>
+                    <td>${item.grade || "৩য়"}</td>
+                    <td>${item.name}</td>
+                    <td>${item.add}</td>
+                    <td>${item.sub}</td>
+                    <td>${item.mul}</td>
+                    <td>${item.div}</td>
+                </tr>`;
+            });
+        }
+
+        htmlData += `</table></body></html>`;
+
+        let blob = new Blob([htmlData], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        let link = document.createElement("a");
+        let url = URL.createObjectURL(blob);
+        link.href = url;
+        
+        let fileName = isBlankSheet ? "blank_sheet_bogair_gps.xls" : "math_records_bogair_gps.xls";
+        link.setAttribute("download", fileName);
+        
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function exportToPDF(isBlankSheetPDF) {
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        let currentClass = document.getElementById('viewClass').value;
+        
+        if(!isBlankSheetPDF && records.length === 0) { 
+            alert('পিডিএফ তৈরি করার মতো কোনো ডাটা নেই!'); 
+            return; 
+        }
+
+        if (isBlankSheetPDF) {
+            document.getElementById('pdfTitle').innerText = currentClass === "সব" ? "শিক্ষার্থীদের গাণিতিক মূল্যায়ন ব্লাংক শীট" : `শিক্ষার্থীদের গাণিতিক মূল্যায়ন ব্লাংক শীট (${currentClass} শ্রেণি)`;
+            let tbody = document.getElementById('tbody');
+            tbody.innerHTML = '';
+            let sl = 1;
+            let classesToPrint = currentClass === "সব" ? ["৩য়", "৪র্থ", "৫ম"] : [currentClass];
+            
+            classesToPrint.forEach(cls => {
+                for(let i=1; i<=40; i++) {
+                    let match = records.find(r => r.grade === cls && parseInt(r.roll) === i);
+                    let nameStr = (match && match.name && match.name !== "---") ? match.name : "---";
+                    tbody.innerHTML += `<tr>
+                        <td>${sl++}</td>
+                        <td style="font-weight:bold;">${i}</td>
+                        <td>${cls}</td>
+                        <td style="text-align:left; font-weight:bold;">${nameStr}</td>
+                        <td></td><td></td><td></td><td></td>
+                    </tr>`;
+                }
+            });
+        } else {
+            document.getElementById('pdfTitle').innerText = currentClass === "সব" ? "শিক্ষার্থীদের গাণিতিক দক্ষতা রিপোর্ট শীট" : `শিক্ষার্থীদের গাণিতিক দক্ষতা রিপোর্ট শীট (${currentClass} শ্রেণি)`;
+        }
+
+        let pdfArea = document.getElementById('pdfArea');
+        let container = document.getElementById('mainContainer');
+        
+        // পিডিএফ মোড অন এবং ক্লাস যোগ করা
+        pdfArea.classList.add('pdf-mode');
+        container.classList.add('pdf-mode');
+        
+        document.getElementById('pdfHeader').style.display = 'block';
+        document.getElementById('pdfFooter').style.display = 'block';
+        
+        let noPdfElements = document.querySelectorAll('.no-pdf');
+        noPdfElements.forEach(el => el.style.display = 'none');
+
+        // html2pdf কনফিগারেশন - মাল্টিপেজ ও জিরো টপ মার্জিন ফিক্স
+        let opt = {
+            margin:       [8, 10, 15, 10], // টপ মার্জিন কমিয়ে সুন্দর ভারসাম্য আনা হয়েছে
+            filename:     isBlankSheetPDF ? `Blank_Sheet_Report_${currentClass}.pdf` : `Math_Report_${currentClass}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true, logging: false, scrollY: 0 },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak:    { mode: ['css', 'legacy'] } // মাল্টি-পেজ কাটার সমস্যা দূর করার জন্য বিশেষ মোড
+        };
+
+        html2pdf().set(opt).from(pdfArea).save().then(() => {
+            // পিডিএফ জেনারেট হওয়ার পর স্ক্রিন আবার আগের স্বাভাবিক অবস্থায় ফেরত আনা
+            pdfArea.classList.remove('pdf-mode');
+            container.classList.remove('pdf-mode');
+            document.getElementById('pdfHeader').style.display = 'none';
+            document.getElementById('pdfFooter').style.display = 'none';
+            noPdfElements.forEach(el => el.style.display = '');
+            displayRecords(); 
+        }).catch(err => {
+            console.error(err);
+            alert("পিডিএফ তৈরি করার সময় কোনো ত্রুটি ঘটেছে।");
+            displayRecords();
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Student Assessment Record Pro - Ultimate Modern Cloud</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --gray-base: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background-color: #f1f5f9; 
+            margin: 0; 
+            padding: 12px; 
+            color: var(--text-main); 
+        }
+
+        .container { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 25px rgba(0,0,0,0.05); 
+        }
+        
+        .header { text-align: center; margin-bottom: 24px; }
+        .header h1 { margin: 0; font-size: 24px; color: var(--primary); font-weight: 700; letter-spacing: -0.5px; }
+        .header h2 { margin: 4px 0 16px 0; font-size: 15px; color: var(--text-muted); font-weight: 500; }
+        
+        .title-select-container { max-width: 600px; margin: 0 auto 16px auto; }
+        .title-select-inline { 
+            padding: 12px; font-size: 15px; font-weight: 600; color: #b45309; 
+            border: 1px solid #fde68a; border-radius: 10px; text-align: center; 
+            width: 100%; background: #fef3c7; outline: none; transition: 0.2s;
+        }
+
+        .meta-info { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px; 
+            background: var(--gray-base); 
+            padding: 12px; 
+            border-radius: 12px; 
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .meta-group { display: flex; flex-direction: column; gap: 4px; }
+        .meta-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+        .meta-group select { 
+            padding: 10px; border: 1px solid var(--border); 
+            border-radius: 8px; background: #fff; font-size: 14px; font-weight: 500;
+            color: var(--text-main); outline: none;
+        }
+
+        .dashboard { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 10px; 
+            margin-bottom: 12px; 
+        }
+        @media (max-width: 600px) { .dashboard { grid-template-columns: repeat(2, 1fr); } .dashboard div:first-child { grid-column: span 2; } }
+        
+        .dash-card { 
+            background: #fff; border-radius: 12px; padding: 12px; text-align: center; 
+            border: 1px solid var(--border); transition: 0.3s;
+        }
+        .dash-card h3 { margin: 0; font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .dash-card .count { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--primary); }
+        .dash-card.total { background: var(--primary-light); border-color: #bfdbfe; }
+
+        .filter-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .btn-filter {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fff;
+            color: var(--text-main);
+        }
+        .btn-filter.active[data-grade="all"] { background: #64748b; color: #fff; border-color: #64748b; }
+        .btn-filter.active[data-grade="A"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-filter.active[data-grade="B"] { background: var(--purple); color: #fff; border-color: var(--purple); }
+        .btn-filter.active[data-grade="C"] { background: var(--warning); color: #fff; border-color: var(--warning); }
+        .btn-filter.active[data-grade="D"] { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+        .top-actions-row { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); 
+            gap: 8px; 
+            margin-bottom: 20px; 
+        }
+        .btn { 
+            padding: 10px 14px; border: none; border-radius: 8px; 
+            font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 13px;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn-toggle { background: #f1f5f9; color: var(--text-main); border: 1px solid var(--border); }
+        .btn-toggle:hover { background: #e2e8f0; }
+        .btn-settings { background: var(--purple); color: #fff; }
+        .btn-add { background: var(--primary); color: #fff; width: 100%; height: 42px; font-size: 14px; }
+        .btn-download-pdf { 
+            background: linear-gradient(135deg, #ea580c, #c2410c); color: #fff; 
+            width: 100%; padding: 14px; font-size: 16px; margin-bottom: 20px; border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.2);
+        }
+
+        .form-section { 
+            background: var(--gray-base); padding: 16px; border-radius: 14px; 
+            border: 1px solid var(--border); margin-bottom: 20px; 
+        }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; align-items: end; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+        .form-group input, .form-group select { 
+            padding: 10px; border: 1px solid var(--border); border-radius: 8px; 
+            background: #fff; font-size: 14px; outline: none;
+        }
+        .form-group input:focus { border-color: var(--primary); }
+
+        .grade-column { background: #fff; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+        .grade-header { padding: 14px 16px; color: #fff; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+        
+        .table-responsive-wrapper {
+            width: 100%;
+            overflow-x: auto !important;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch; 
+            margin-bottom: 15px;
+            border: 2px solid #cbd5e1; 
+            border-radius: 8px;
+        }
+
+        .grade-content { 
+            display: none; 
+            padding: 8px; 
+            max-height: 550px; 
+            overflow-y: auto;
+        }
+        .grade-column.active .grade-content { display: block; }
+
+        .table-responsive-wrapper::-webkit-scrollbar {
+            height: 12px !important; 
+            display: block !important;
+        }
+        .table-responsive-wrapper::-webkit-scrollbar-track {
+            background: #e2e8f0 !important;
+            border-radius: 6px;
+        }
+        .table-responsive-wrapper::-webkit-scrollbar-thumb {
+            background: #64748b !important; 
+            border-radius: 6px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        table { width: 100%; border-collapse: collapse; min-width: 850px; }
+        th, td { padding: 12px 10px; text-align: left; font-size: 14px; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f1f5f9; color: var(--text-main); font-weight: 600; position: sticky; top: 0; z-index: 5; }
+        tr:hover { background-color: #fafafa; }
+        
+        .actions-cell { text-align: right; display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+        .btn-action { 
+            padding: 6px 12px; border-radius: 6px; font-size: 13px; color: #fff; border: none; cursor: pointer; font-weight: 600;
+            min-height: 36px; display: inline-flex; align-items: center; justify-content: center; transition: 0.1s ease;
+        }
+        .btn-action:active { transform: scale(0.95); }
+        
+        .inline-select { padding: 6px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; background: #fff; }
+        .inline-input { padding: 6px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; width: 90%; }
+
+        .app-footer { margin-top: 40px; padding: 16px; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-box { background: #fff; padding: 24px; border-radius: 16px; width: 90%; max-width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .modal-header h3 { margin: 0; color: var(--primary); }
+
+        #cloud-status {
+            background: #fff3cd; color: #856404; padding: 10px; text-align: center; font-size: 14px; font-weight: 600; border-radius: 10px; margin-bottom: 15px; border: 1px solid #ffeeba; display: none;
+        }
+
+        /* 📄 পিডিএফ ভিউ ডিজাইন ফিক্স - স্ক্রিনের বাইরে কাটা পড়া রোধ করার জন্য */
+        #print-capture-area { display: none; background: #fff; font-family: 'Segoe UI', system-ui, sans-serif; color: #1e293b; }
+        .pdf-report-header { text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 20px; }
+        
+        .pdf-table { 
+            width: 100% !important; 
+            max-width: 100% !important;
+            table-layout: fixed; /* কলামের চওড়া নির্দিষ্ট রাখতে */
+            border-collapse: collapse; 
+            margin-bottom: 25px; 
+            page-break-inside: avoid; 
+        }
+        .pdf-table th, .pdf-table td { 
+            border: 1px solid #cbd5e1; 
+            padding: 8px 6px; 
+            font-size: 13px; 
+            text-align: center;
+            overflow: hidden;
+            word-wrap: break-word; /* বড় লেখা থাকলে স্বয়ংক্রিয় নিচে নামবে, ডানে ছড়াবে না */
+        }
+        .pdf-table th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+        .pdf-grade-title { color: #1e3a8a; padding: 6px 0; font-weight: 700; margin-top: 20px; margin-bottom: 8px; font-size: 15px; border-bottom: 1px solid #cbd5e1; text-align: left; page-break-after: avoid; }
+
+        @media print {
+            body * { display: none !important; }
+            #print-capture-area, #print-capture-area * { display: block !important; }
+            #print-capture-area table { display: table !important; width: 100% !important; }
+            #print-capture-area th, #print-capture-area td { display: table-cell !important; }
+            #print-capture-area tr { display: table-row !important; }
+            #print-capture-area thead { display: table-header-group !important; }
+            #print-capture-area tbody { display: table-row-group !important; }
+            
+            #print-capture-area { 
+                position: absolute; 
+                left: 0; 
+                top: 0; 
+                width: 100% !important; 
+                padding: 0; 
+                margin: 0;
+            }
+            
+            /* পেজ মার্জিন ফিক্স */
+            @page {
+                size: A4 portrait;
+                margin: 15mm 10mm 15mm 10mm;
+            }
+            .pdf-table { page-break-inside: auto; }
+            .pdf-table tr { page-break-inside: avoid; page-break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1 id="view-school-name">Bagair Government Primary School</h1>
+        <h2 id="view-school-address">Ashugonj, Brahmanbaria</h2>
+        <div class="title-select-container">
+            <select id="title-select" class="title-select-inline" onchange="updateLanguage()">
+                <option value="Division of the students according to Their reading and writing skills">Division of the students according to Their reading and writing skills</option>
+                <option value="शिक्षार्थियों পठन ও লিখন দক্ষতার অগ্রগতির রেকর্ড">শিক্ষার্থীদের পঠন ও লিখন দক্ষতার অগ্রগতির রেকর্ড</option>
+                <option value="প্রাথমিক চার নিয়ম (যোগ, বিয়োগ, গুণ ও ভাগ) দক্ষতার অগ্রগতি রেকর্ড">প্রাথমিক চার নিয়ম (যোগ, বিয়োগ, গুণ ও ভাগ) দক্ষতার অগ্রগতি রেকর্ড</option>
+            </select>
+        </div>
+        
+        <div class="meta-info">
+            <div class="meta-group"><label id="lbl-class">Class (শ্রেণি)</label><select id="inp-class" onchange="syncFormClassAndRender()"><option>প্রাক-প্রাথমিক</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option selected>৫ম</option><option>পাসডআউট/অন্যান্য</option></select></div>
+            <div class="meta-group"><label id="lbl-subject">Subject (বিষয়)</label><select id="inp-subject" onchange="renderAll()"><option>বাংলা</option><option selected>ইংরেজি</option><option>গণিত</option></select></div>
+            <div class="meta-group"><label id="lbl-month">Month (মাস)</label><select id="inp-month" onchange="renderAll()"><option>জানুয়ারি</option><option>ফেব্রুয়ারি</option><option>মার্চ</option><option>এপ্রিল</option><option>মে</option><option>জুন</option><option selected>জুলাই</option><option>আগস্ট</option><option>সেপ্টেম্বর</option><option>অক্টোবর</option><option>নভেম্বর</option><option>ডিসেম্বর</option></select></div>
+        </div>
+    </div>
+
+    <div id="cloud-status">☁️ গুগল শিট থেকে ডেটা লোড হচ্ছে... অনুগ্রহ করে অপেক্ষা করুন।</div>
+
+    <div class="dashboard" id="dash-view">
+        <div class="dash-card total"><h3>মোট শিক্ষার্থী</h3><div class="count" id="count-total">0</div></div>
+        <div class="dash-card"><h3>Grade A</h3><div class="count" id="count-a">0</div></div>
+        <div class="dash-card"><h3>Grade B</h3><div class="count" id="count-b">0</div></div>
+        <div class="dash-card"><h3>Grade C</h3><div class="count" id="count-c">0</div></div>
+        <div class="dash-card"><h3>Grade D</h3><div class="count" id="count-d">0</div></div>
+    </div>
+
+    <div class="filter-container">
+        <button class="btn-filter active" data-grade="all" onclick="filterByGrade('all')">👁️ সব দেখান</button>
+        <button class="btn-filter" data-grade="A" onclick="filterByGrade('A')">🅰️ Grade A</button>
+        <button class="btn-filter" data-grade="B" onclick="filterByGrade('B')">🅱️ Grade B</button>
+        <button class="btn-filter" data-grade="C" onclick="filterByGrade('C')">🅲 Grade C</button>
+        <button class="btn-filter" data-grade="D" onclick="filterByGrade('D')">🅳 Grade D</button>
+    </div>
+
+    <div class="top-actions-row">
+        <button class="btn btn-toggle" onclick="toggleElement('entry-form-section')">👤 নতুন শিক্ষার্থী এন্ট্রি ফর্ম</button>
+        <button class="btn btn-toggle" style="background:#10b981; color:#fff;" onclick="toggleElement('promotion-section')">🎓 শ্রেণি প্রমোশন প্যানেল</button>
+        <button class="btn btn-toggle" style="background:#334155; color:#fff;" onclick="toggleElement('assessment-container')">👁️ মূল্যায়ন তালিকা হাইড/আনহাইড</button>
+        <button class="btn btn-toggle" onclick="toggleElement('dash-view')">📊 ড্যাশবোর্ড</button>
+        <button class="btn btn-settings" onclick="openModal()">⚙️ সেটিংস</button>
+        <button class="btn btn-toggle" style="background:#059669; color:#fff;" onclick="syncFromCloud()">🔄 শিট থেকে রিফ্রেশ</button>
+    </div>
+
+    <div class="form-section" id="promotion-section" style="display:none; background: #ecfdf5; border: 1px solid #a7f3d0;">
+        <h3 style="margin-top:0; color:#065f46;">🎓 বাল্ক শ্রেণি প্রমোশন প্যানেল (নতুন শিক্ষাবর্ষের ট্রানজিশন)</h3>
+        <p style="font-size: 13px; color: #047857; margin-bottom: 15px;">এক ক্লিকের মাধ্যমে নির্দিষ্ট শ্রেণির সকল শিক্ষার্থীকে একসাথে পরবর্তী শ্রেণিতে প্রমোশন দিতে পারেন।</p>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>বর্তমান শ্রেণি (From):</label>
+                <select id="promo-from-class">
+                    <option>প্রাক-প্রাথমিক</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>উত্তীর্ণ শ্রেণি (To):</label>
+                <select id="promo-to-class">
+                    <option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option>৫ম</option><option>পাসড আউট/অন্যান্য</option>
+                </select>
+            </div>
+            <div>
+                <button type="button" class="btn" style="background:#059669; color:#fff; width:100%; height:42px;" onclick="bulkPromoteStudents()">🚀 প্রমোশন কার্যকর করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section" id="entry-form-section" style="display:none;">
+        <h3 style="margin-top:0; color:var(--primary);">👤 শিক্ষার্থী সাধারণ তথ্য ইনপুট ও এডিটিং ফর্ম</h3>
+        <form id="student-form" onsubmit="saveStudent(event)">
+            <input type="hidden" id="edit-id">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>শ্রেণি (Class):</label>
+                    <select id="inp-form-class">
+                        <option>প্রাক-প্রাথমিক</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option><option selected>৫ম</option><option>পাসড আউট/অন্যান্য</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>রোল নম্বর:</label><input type="number" id="inp-roll" required></div>
+                <div class="form-group" style="grid-column: span 2;"><label>শিক্ষার্থীর নাম:</label><input type="text" id="inp-name" required></div>
+                <div class="form-group"><label>মোবাইল:</label><input type="tel" id="inp-phone"></div>
+                <div class="form-group"><label>গ্রাম/ঠিকানা:</label>
+                    <select id="inp-address">
+                        <option>পূর্বপাড়া</option><option>বড়হাটি</option><option>দক্ষিণপাড়া</option><option>সিএনবি</option><option>খানপাড়া</option><option>মধ্যপাড়া</option><option>আনসারপাড়া</option><option>ধূপাখলা</option><option>অন্যান্য</option>
+                    </select>
+                </div>
+                <div><button type="submit" id="btn-submit" class="btn btn-add">✨ ডাটাবেজ ও ক্লাউডে সংরক্ষণ করুন</button></div>
+            </div>
+        </form>
+    </div>
+
+    <button class="btn btn-download-pdf" onclick="generatePDF()">📄 সিলেক্টেড বিষয় ও শ্রেণির নিখুঁত পিডিএফ ডাউনলোড করুন</button>
+
+    <div id="assessment-container">
+        <div class="grade-column active">
+            <div class="grade-header" style="background: var(--primary);">
+                <span id="table-title">শিক্ষার্থী তালিকা এবং বিষয়ভিত্তিক মূল্যায়ন</span>
+                <span style="background: #fff; color: var(--primary); padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight:700; cursor:pointer;" onclick="saveAllAssessments()">💾 একসাথে সব মূল্যায়ন ক্লাউডে সেভ করুন</span>
+            </div>
+            
+            <div class="grade-content">
+                <div class="table-responsive-wrapper">
+                    <table id="main-assessment-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">ক্রম</th>
+                                <th style="width: 60px;">রোল</th>
+                                <th>নাম</th>
+                                <th>ঠিকানা</th>
+                                <th style="width: 140px;">প্রাপ্ত গ্রেড</th>
+                                <th style="width: 200px;">মন্তব্য (এই বিষয়ের)</th>
+                                <th style="text-align:right; width: 140px;">অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assessment-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div class="app-footer" id="view-footer"></div>
+</div>
+
+<div class="modal-overlay" id="settings-modal">
+    <div class="modal-box">
+        <div class="modal-header"><h3>⚙️ সিস্টেম ও স্কুল প্রোফাইল</h3><button onclick="closeModal()" style="background:none; border:none; font-size:20px;">✖</button></div>
+        <div style="display:grid; gap:12px;">
+            <div class="form-group"><label>স্কুলের নাম (English):</label><input type="text" id="set-school-en"></div>
+            <div class="form-group"><label>স্কুলের নাম (বাংলা):</label><input type="text" id="set-school-bn"></div>
+            <div class="form-group"><label>ঠিকানা (English):</label><input type="text" id="set-addr-en"></div>
+            <div class="form-group"><label>ঠিকানা (বাংলা):</label><input type="text" id="set-addr-bn"></div>
+            <div class="form-group"><label>প্রধান শিক্ষক / দায়িত্বপ্রাপ্তের নাম:</label><input type="text" id="set-dev-name"></div>
+            <div class="form-group"><label>পদবী ও বিবরণ:</label><input type="text" id="set-dev-desc"></div>
+            <button class="btn btn-add" style="background:var(--purple)" onclick="saveSettings()">সেটিংস হালনাగাদ করুন</button>
+        </div>
+    </div>
+</div>
+
+<div id="print-capture-area">
+    <div class="pdf-report-header">
+        <h1 id="pdf-school-name" style="margin:0; font-size:24px; color:#1e3a8a; font-weight:700;"></h1>
+        <h2 id="pdf-school-address" style="margin:5px 0 14px 0; font-size:14px; font-weight:500; color:#475569;"></h2>
+        <h3 id="pdf-title" style="margin:14px 0 0 0; font-size:16px; color:#b45309; font-weight:600;"></h3>
+        <div style="display:flex; justify-content: space-between; font-weight:600; margin-top:18px; font-size:13px; color:#334155; background:#f8fafc; padding:8px 12px; border:1px solid #e2e8f0; border-radius:6px;">
+            <span id="pdf-meta-class"></span>
+            <span id="pdf-meta-subject"></span>
+            <span id="pdf-meta-month"></span>
+        </div>
+    </div>
+    <div id="pdf-content-body"></div>
+    <div id="pdf-footer" style="margin-top:50px; text-align:center; border-top: 1px solid #cbd5e1; padding-top:12px; font-size:12px; color:#475569;"></div>
+</div>
+
+<script>
+    let GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbz3PuMPnjZN4VM15cs_iaE2lsIYs1cmfauF_GdvKkZ2NSeECO_2G66egVb8vcS-YvgT/exec"; 
+
+    let students = JSON.parse(localStorage.getItem('reading_app_students_base')) || []; 
+    let assessments = JSON.parse(localStorage.getItem('reading_app_assessments')) || {}; 
+    let currentFilterGrade = "all"; 
+
+    let settings = JSON.parse(localStorage.getItem('reading_app_settings')) || {
+        school_en: "Bagair Government Primary School", school_bn: "বগইর সরকারি প্রাথমিক বিদ্যালয়",
+        addr_en: "Ashugonj, Brahmanbaria", addr_bn: "আশুগঞ্জ, ব্রাহ্মণবাড়িয়া",
+        name: "Md. Tafazzal Hossain", desc: "Head Teacher (in charge), Bagair GPS, Ashuganj."
+    };
+
+    function showStatus(text, type='warn') {
+        const el = document.getElementById('cloud-status');
+        el.innerText = text;
+        el.style.display = 'block';
+        el.style.background = type === 'success' ? '#d4edda' : '#fff3cd';
+        el.style.color = type === 'success' ? '#155724' : '#856404';
+    }
+    function hideStatus() { document.getElementById('cloud-status').style.display = 'none'; }
+
+    function pushStudentsToCloud() {
+        if(GOOGLE_SHEET_URL.includes("এখানে_আপনার")) return;
+        showStatus("⏳ শিক্ষার্থীদের তালিকা গুগল শিটে আপডেট করা হচ্ছে...");
+        fetch(GOOGLE_SHEET_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "saveStudents", students: students })
+        }).then(() => {
+            showStatus("✅ শিক্ষার্থীদের তালিকা সফলভাবে ক্লাউডে সেভ হয়েছে!", "success");
+            setTimeout(hideStatus, 3000);
+        }).catch(err => showStatus("❌ ক্লাউড সেভ ব্যর্থ হয়েছে। ইন্টারনেট চেক করুন।"));
+    }
+
+    function pushAssessmentsToCloud() {
+        if(GOOGLE_SHEET_URL.includes("এখানে_আপনার")) return;
+        showStatus("⏳ গ্রেড মূল্যায়নপত্র গুগল শিটে ক্লাউড সেভ হচ্ছে...");
+        fetch(GOOGLE_SHEET_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "saveAssessments", assessments: assessments })
+        }).then(() => {
+            showStatus("✅ গ্রেড এবং মূল্যায়ন সফলভাবে শিটে সেভ হয়েছে!", "success");
+            setTimeout(hideStatus, 3000);
+        }).catch(err => showStatus("❌ ক্লাউড সেভ ব্যর্থ হয়েছে।"));
+    }
+
+    function syncFromCloud() {
+        if(GOOGLE_SHEET_URL.includes("এখানে_আপনার")) return;
+        showStatus("⏳ গুগল শিট থেকে সর্বশেষ ডেটা সিঙ্ক করা হচ্ছে...");
+        fetch(GOOGLE_SHEET_URL)
+        .then(res => res.json())
+        .then(data => {
+            if(data.students) {
+                students = data.students;
+                localStorage.setItem('reading_app_students_base', JSON.stringify(students));
+            }
+            if(data.assessments) {
+                assessments = data.assessments;
+                localStorage.setItem('reading_app_assessments', JSON.stringify(assessments));
+            }
+            renderAll();
+            showStatus("⚡ ক্লাউড ডেটা সিঙ্ক সফল হয়েছে!", "success");
+            setTimeout(hideStatus, 2000);
+        }).catch(err => {
+            showStatus("⚠️ ক্লাউড থেকে ডেটা আনা যায়নি। লোকাল মেমোরি লোড করা হয়েছে।");
+            setTimeout(hideStatus, 4000);
+        });
+    }
+
+    function openModal() {
+        document.getElementById('set-school-en').value = settings.school_en;
+        document.getElementById('set-school-bn').value = settings.school_bn;
+        document.getElementById('set-addr-en').value = settings.addr_en;
+        document.getElementById('set-addr-bn').value = settings.addr_bn;
+        document.getElementById('set-dev-name').value = settings.name;
+        document.getElementById('set-dev-desc').value = settings.desc;
+        document.getElementById('settings-modal').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('settings-modal').style.display = 'none'; }
+
+    function saveSettings() {
+        settings = {
+            school_en: document.getElementById('set-school-en').value,
+            school_bn: document.getElementById('set-school-bn').value,
+            addr_en: document.getElementById('set-addr-en').value,
+            addr_bn: document.getElementById('set-addr-bn').value,
+            name: document.getElementById('set-dev-name').value,
+            desc: document.getElementById('set-dev-desc').value
+        };
+        localStorage.setItem('reading_app_settings', JSON.stringify(settings));
+        closeModal();
+        updateLanguage();
+    }
+
+    function updateLanguage() {
+        const title = document.getElementById('title-select').value;
+        const isEn = title.includes("Division");
+        document.getElementById('view-school-name').innerText = isEn ? settings.school_en : settings.school_bn;
+        document.getElementById('view-school-address').innerText = isEn ? settings.addr_en : settings.addr_bn;
+        document.getElementById('view-footer').innerHTML = `Developer / Record Keeper: <strong>${settings.name}</strong><br>${settings.desc}`;
+        renderAll();
+    }
+
+    function toggleElement(id) {
+        const el = document.getElementById(id);
+        el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+    }
+
+    function syncFormClassAndRender() {
+        const currentClass = document.getElementById('inp-class').value;
+        document.getElementById('inp-form-class').value = currentClass;
+        filterByGrade('all');
+    }
+
+    function filterByGrade(grade) {
+        currentFilterGrade = grade;
+        document.querySelectorAll('.btn-filter').forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.getAttribute('data-grade') === grade) btn.classList.add('active');
+        });
+        renderAll();
+    }
+
+    function saveStudent(e) {
+        e.preventDefault();
+        const id = document.getElementById('edit-id').value;
+        const roll = document.getElementById('inp-roll').value;
+        const selectedClass = document.getElementById('inp-form-class').value;
+
+        if (!id && students.some(s => s.roll == roll && s.class == selectedClass)) {
+            alert(`⚠️ এই শ্রেণিতে (${selectedClass}) রোল নম্বর ${roll} অলরেডি ইনপুট দেওয়া আছে!`); 
+            return;
+        }
+
+        const student = {
+            id: id || "ST" + Date.now(),
+            roll: parseInt(roll),
+            name: document.getElementById('inp-name').value,
+            phone: document.getElementById('inp-phone').value || '-',
+            address: document.getElementById('inp-address').value,
+            class: selectedClass
+        };
+
+        if (id) {
+            students = students.map(s => s.id == id ? student : s);
+            document.getElementById('btn-submit').innerText = "✨ ডাটাবেজে সংরক্ষণ করুন";
+        } else {
+            students.push(student);
+        }
+
+        students.sort((a, b) => a.roll - b.roll);
+        localStorage.setItem('reading_app_students_base', JSON.stringify(students));
+        document.getElementById('student-form').reset();
+        document.getElementById('edit-id').value = "";
+        
+        document.getElementById('inp-form-class').value = document.getElementById('inp-class').value;
+        renderAll();
+        pushStudentsToCloud();
+    }
+
+    function editStudent(id) {
+        const s = students.find(x => x.id == id);
+        document.getElementById('edit-id').value = s.id;
+        document.getElementById('inp-form-class').value = s.class; 
+        document.getElementById('inp-roll').value = s.roll;
+        document.getElementById('inp-name').value = s.name;
+        document.getElementById('inp-phone').value = s.phone;
+        document.getElementById('inp-address').value = s.address;
+        document.getElementById('btn-submit').innerText = "🔄 বেসিক ও শ্রেণি তথ্য আপডেট";
+        document.getElementById('entry-form-section').style.display = 'block';
+    }
+
+    function bulkPromoteStudents() {
+        const fromClass = document.getElementById('promo-from-class').value;
+        const toClass = document.getElementById('promo-to-class').value;
+
+        if(fromClass === toClass) {
+            alert("⚠️ বর্তমান শ্রেণি এবং উত্তীর্ণ শ্রেণি একই হতে পারবে না!");
+            return;
+        }
+
+        const targetStudents = students.filter(s => s.class === fromClass);
+        if(targetStudents.length === 0) {
+            alert(`⚠️ দুঃখিত, '${fromClass}' শ্রেণিতে বর্তমানে কোনো শিক্ষার্থীর ডাটা পাওয়া যায়নি।`);
+            return;
+        }
+
+        if(confirm(`আপনি কি নিশ্চিত যে '${fromClass}' শ্রেণির মোট ${targetStudents.length} জন শিক্ষার্থীকে '${toClass}' শ্রেণিতে প্রমোশন দিতে চান?`)) {
+            students = students.map(s => s.class === fromClass ? { ...s, class: toClass } : s);
+            localStorage.setItem('reading_app_students_base', JSON.stringify(students));
+            alert(`🎉 সফলভাবে প্রমোশন দেওয়া হয়েছে!`);
+            document.getElementById('inp-class').value = toClass; 
+            syncFormClassAndRender();
+            pushStudentsToCloud();
+        }
+    }
+
+    function deleteStudent(id) {
+        if (confirm("আপনি এই শিক্ষার্থীকে ডাটাবেজ থেকে ডিলিট করলে তার সব বিষয়ের মূল্যায়নও ডিলিট হয়ে যাবে। নিশ্চিত তো?")) {
+            students = students.filter(s => s.id != id);
+            localStorage.setItem('reading_app_students_base', JSON.stringify(students));
+            renderAll();
+            pushStudentsToCloud();
+        }
+    }
+
+    function saveAssessmentRow(studentId) {
+        const currentClass = document.getElementById('inp-class').value;
+        const currentSubject = document.getElementById('inp-subject').value;
+        const currentMonth = document.getElementById('inp-month').value;
+        
+        const gradeVal = document.getElementById(`grade_${studentId}`).value;
+        const remarkVal = document.getElementById(`remark_${studentId}`).value;
+
+        const assessmentKey = `${currentClass}_${currentSubject}_${currentMonth}`;
+        if (!assessments[assessmentKey]) assessments[assessmentKey] = {};
+        
+        assessments[assessmentKey][studentId] = { grade: gradeVal, remarks: remarkVal };
+        localStorage.setItem('reading_app_assessments', JSON.stringify(assessments));
+        calculateDashboard(assessmentKey, currentClass);
+    }
+
+    function saveAllAssessments() {
+        const currentClass = document.getElementById('inp-class').value;
+        const filtered = students.filter(s => s.class === currentClass);
+        filtered.forEach(s => saveAssessmentRow(s.id));
+        pushAssessmentsToCloud();
+    }
+
+    function calculateDashboard(assessmentKey, currentClass) {
+        const filtered = students.filter(s => s.class === currentClass);
+        let counts = { A: 0, B: 0, C: 0, D: 0 };
+        filtered.forEach(s => {
+            const data = assessments[assessmentKey] && assessments[assessmentKey][s.id] ? assessments[assessmentKey][s.id] : { grade: 'A' };
+            counts[data.grade]++;
+        });
+
+        document.getElementById('count-total').innerText = filtered.length;
+        ['A', 'B', 'C', 'D'].forEach(g => {
+            const pct = filtered.length ? Math.round(counts[g]/filtered.length*100) : 0;
+            document.getElementById(`count-${g.toLowerCase()}`).innerText = `${counts[g]} (${pct}%)`;
+        });
+    }
+
+    function renderAll() {
+        const tbody = document.getElementById('assessment-tbody');
+        tbody.innerHTML = "";
+        
+        const currentClass = document.getElementById('inp-class').value;
+        const currentSubject = document.getElementById('inp-subject').value;
+        const currentMonth = document.getElementById('inp-month').value;
+        
+        const assessmentKey = `${currentClass}_${currentSubject}_${currentMonth}`;
+        const filteredStudents = students.filter(s => s.class === currentClass);
+        
+        document.getElementById('table-title').innerText = `📊 ${currentClass} শ্রেণি ➔ [${currentSubject}] বিষয় ➔ মূল্যায়ন তালিকা (${currentMonth})`;
+
+        if(filteredStudents.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:30px;">এই শ্রেণিতে কোনো শিক্ষার্থীর নাম নেই।</td></tr>`;
+            calculateDashboard(assessmentKey, currentClass);
+            return;
+        }
+
+        let displayStudents = filteredStudents;
+        if (currentFilterGrade !== "all") {
+            displayStudents = filteredStudents.filter(s => {
+                const savedData = assessments[assessmentKey] && assessments[assessmentKey][s.id] ? assessments[assessmentKey][s.id] : { grade: 'A' };
+                return savedData.grade === currentFilterGrade;
+            });
+        }
+
+        if(displayStudents.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#f59e0b; padding:25px; font-weight:500;">Grade [${currentFilterGrade}] ক্যাটাগরিতে转换নে কোনো শিক্ষার্থী নেই।</td></tr>`;
+            calculateDashboard(assessmentKey, currentClass);
+            return;
+        }
+
+        displayStudents.forEach((s, i) => {
+            const savedData = assessments[assessmentKey] && assessments[assessmentKey][s.id] ? assessments[assessmentKey][s.id] : { grade: 'A', remarks: '-' };
+            
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${i + 1}</td>
+                <td><strong>${s.roll}</strong></td>
+                <td style="font-weight: 500;">${s.name}</td>
+                <td><span style="background:#f1f5f9; padding:3px 8px; border-radius:4px; font-size:12px;">${s.address}</span></td>
+                <td>
+                    <select id="grade_${s.id}" class="inline-select" onchange="saveAssessmentRow('${s.id}')">
+                        <option value="A" ${savedData.grade==='A'?'selected':''}>Grade A</option>
+                        <option value="B" ${savedData.grade==='B'?'selected':''}>Grade B</option>
+                        <option value="C" ${savedData.grade==='C'?'selected':''}>Grade C</option>
+                        <option value="D" ${savedData.grade==='D'?'selected':''}>Grade D</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" id="remark_${s.id}" class="inline-input" value="${savedData.remarks}" onchange="saveAssessmentRow('${s.id}')" placeholder="মন্তব্য লিখুন...">
+                </td>
+                <td class="actions-cell">
+                    <button class="btn-action" style="background:#3b82f6" onclick="editStudent('${s.id}')">Edit</button>
+                    <button class="btn-action" style="background:#ef4444" onclick="deleteStudent('${s.id}')">Del</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        calculateDashboard(assessmentKey, currentClass);
+    }
+
+    function generatePDF() {
+        const titleVal = document.getElementById('title-select').value;
+        const isEn = titleVal.includes("Division");
+        const currentClass = document.getElementById('inp-class').value;
+        const currentSubject = document.getElementById('inp-subject').value;
+        const currentMonth = document.getElementById('inp-month').value;
+        const assessmentKey = `${currentClass}_${currentSubject}_${currentMonth}`;
+        
+        document.getElementById('pdf-school-name').innerText = isEn ? settings.school_en : settings.school_bn;
+        document.getElementById('pdf-school-address').innerText = isEn ? settings.addr_en : settings.addr_bn;
+        document.getElementById('pdf-title').innerText = titleVal;
+        document.getElementById('pdf-meta-class').innerText = "Class/শ্রেণি: " + currentClass;
+        document.getElementById('pdf-meta-subject').innerText = "Subject/বিষয়: " + currentSubject;
+        document.getElementById('pdf-meta-month').innerText = "Month/মাস: " + currentMonth;
+        document.getElementById('pdf-footer').innerHTML = `Generated by: <strong>${settings.name}</strong> | ${settings.desc}`;
+
+        const body = document.getElementById('pdf-content-body');
+        body.innerHTML = "";
+        const filteredStudents = students.filter(s => s.class === currentClass);
+
+        ['A', 'B', 'C', 'D'].forEach(g => {
+            const list = filteredStudents.filter(s => {
+                const savedData = assessments[assessmentKey] && assessments[assessmentKey][s.id] ? assessments[assessmentKey][s.id] : { grade: 'A' };
+                return savedData.grade === g;
+            });
+
+            if (list.length > 0) {
+                body.innerHTML += `<div class="pdf-grade-title">Grade ${g} Summary</div>`;
+                
+                // 🛠️ নিখুঁত কলাম রেশিও সেট করা হয়েছে যেন কোনো কলাম ছোট বড় না হয়
+                let tableHtml = `<table class="pdf-table">
+                    <thead>
+                        <tr>
+                            <th style="width:7%">ক্রম</th>
+                            <th style="width:10%">রোল</th>
+                            <th style="width:28%; text-align:left;">নাম</th>
+                            <th style="width:18%">মোবাইল</th>
+                            <th style="width:17%">ঠিকানা</th>
+                            <th style="width:20%; text-align:left;">মন্তব্য</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+                    
+                list.forEach((s, i) => {
+                    const savedData = (assessments[assessmentKey] && assessments[assessmentKey][s.id]) || { remarks: '-' };
+                    tableHtml += `<tr>
+                        <td>${i + 1}</td>
+                        <td style="font-weight:600;">${s.roll}</td>
+                        <td style="text-align:left;">${s.name}</td>
+                        <td>${s.phone}</td>
+                        <td>${s.address}</td>
+                        <td style="text-align:left; color:#475569;">${savedData.remarks || '-'}</td>
+                    </tr>`;
+                });
+                tableHtml += `</tbody></table>`;
+                body.innerHTML += tableHtml;
+            }
+        });
+        window.print();
+    }
+
+    syncFormClassAndRender();
+    updateLanguage();
+    setTimeout(syncFromCloud, 1000); 
+</script>
+
+</body>
+</html>

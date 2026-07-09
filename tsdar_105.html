@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>উপস্থিতি রিপোর্ট জেনারেটর ড্যাশবোর্ড</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #f0f3f6; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* কমন অ্যাপ বার */
+        .app-bar { background-color: #1e3d59; color: white; padding: 16px; text-align: center; font-size: 18px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .app-bar span { display: block; font-size: 12px; font-weight: normal; color: #ffc13b; margin-top: 2px; }
+        
+        .main-container { padding: 16px; flex: 1; max-width: 500px; width: 100%; margin: 0 auto; }
+        .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #1e3d59; }
+        
+        /* ইনপুট স্টাইল */
+        input[type="date"], input[type="text"], input[type="number"], select, textarea { 
+            width: 100%; padding: 12px; border: 1px solid #ced4da; border-radius: 8px; font-size: 16px; background-color: #f8f9fa; outline: none; 
+        }
+        input:focus, textarea:focus { border-color: #d81b60; background-color: #fff; }
+        
+        /* গ্রিড ও বাটন লেআউট */
+        .grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .input-box { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; }
+        .input-box.disabled-class { border-left: 4px solid #e74c3c; opacity: 0.75; }
+        .input-box.active-class { border-left: 4px solid #2ecc71; }
+        .input-box span { font-size: 13px; font-weight: bold; color: #495057; margin-bottom: 6px; }
+        input[type="number"] { text-align: center; }
+        
+        .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+        .btn-primary { background-color: #1e3d59; color: white; border: none; padding: 14px; font-size: 15px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+        .btn-orange { background-color: #e67e22; color: white; border: none; padding: 14px; font-size: 15px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+        .btn-success { background-color: #17b978; color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 10px; }
+        
+        /* বিশেষ অ্যাপ লিংক বাটন */
+        .btn-app-switch { 
+            background: linear-gradient(135deg, #091a44 0%, #102a6b 100%); color: #ffc13b; border: 2px solid #ffc13b; 
+            padding: 15px; font-size: 15px; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 10px; width: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        
+        textarea { height: 110px; resize: none; color: #333; line-height: 1.5; background-color: #fff; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background-color: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px; font-size: 14px; display: none; z-index: 1000; }
+
+        /* শিক্ষক রিপোর্টের বিশেষ স্টাইল */
+        .section-banner { font-size: 15px; font-weight: 700; color: #d81b60; margin: 25px 0 15px 0; padding-bottom: 5px; border-bottom: 2px solid #102a6b; }
+        .report-nav { display: none; padding: 12px; background: #fff8f9; text-align: center; }
+        .nav-btn { padding: 12px 18px; font-size: 14px; font-weight: 700; border-radius: 8px; cursor: pointer; margin: 4px; border: none; }
+        .btn-back { background: #ffffff; color: #102a6b; border: 1px solid #ced4da; }
+        .btn-download-jpg { background: #d81b60; color: white; box-shadow: 0 4px 10px rgba(216,27,96,0.2); }
+        
+        #reportCardContainer { display: none; background: #ffffff; padding: 10px; overflow-x: auto; }
+        .official-border-box { border: 3px solid #102a6b; border-radius: 16px; padding: 15px; background: #ffffff; color: #102a6b; min-width: 600px; }
+        .official-header-banner { background: linear-gradient(135deg, #102a6b 0%, #d81b60 100%); color: white; text-align: center; padding: 12px; font-size: 20px; font-weight: 700; border-radius: 8px; margin-bottom: 15px; }
+        .meta-container { background: #fff8f9; border-left: 5px solid #d81b60; padding: 10px; border-radius: 6px; font-size: 14px; margin-bottom: 15px; display: flex; justify-content: space-between; font-weight: 600; }
+        .school-3d-title { color: #d81b60; font-weight: 700; }
+        .official-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 15px; }
+        .official-table th, .official-table td { border: 1px solid #f3cbd7; padding: 10px 8px; text-align: center; }
+        .official-table th { background-color: #fff1f4; }
+        .text-left { text-align: left !important; }
+        .badge-value { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 14px; font-weight: 700; }
+        .badge-neutral { background-color: #f1f3f5; color: #102a6b; }
+        .badge-success { background-color: #ebfbee; color: #099268; }
+        .badge-alert { background-color: #fff0f6; color: #c2185b; }
+        .bottom-row-container { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 15px; }
+        .attendance-sheet-box { display: none; width: 50%; border: 1px dashed #f3cbd7; border-radius: 8px; padding: 5px; background: #fff8f9; }
+        .attendance-sheet-box img { width: 100%; border-radius: 6px; max-height: 180px; object-fit: contain; }
+        .signature-section { display: flex; flex-direction: column; align-items: flex-end; width: 45%; }
+        .sig-container-box { width: 120px; height: 40px; display: flex; align-items: center; justify-content: center; }
+        .sig-container-box img { max-width: 100%; max-height: 100%; }
+        .sig-line { border-top: 1px dashed #102a6b; padding-top: 4px; width: 130px; text-align: center; font-size: 12px; font-weight: bold; }
+        .footer-text-zone { margin-top: 15px; border-top: 1px solid #f3cbd7; padding-top: 10px; text-align: center; font-size: 11px; color: #4a5568; }
+
+        /* পপআপ ইমেজ প্রিভিউ স্টাইল */
+        .popup-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; padding: 20px; box-sizing: border-box; overflow-y: auto; text-align: center; }
+        .popup-content { background: white; padding: 15px; border-radius: 12px; max-width: 95%; margin: 20px auto; display: inline-block; text-align: center; }
+        .popup-close { background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div id="studentAppSection">
+    <div class="app-bar">
+        বগইর স. প্রা. বিদ্যালয়
+        <span>দৈনিক শিক্ষার্থী উপস্থিতি জেনারেটর</span>
+    </div>
+
+    <div class="main-container">
+        <div class="card">
+            <div class="form-group">
+                <label for="report-date">তারিখ সিলেক্ট করুন</label>
+                <input type="date" id="report-date">
+            </div>
+        </div>
+
+        <div class="card">
+            <label style="margin-bottom: 12px;">উপস্থিত শিক্ষার্থী সংখ্যা ইনপুট দিন:</label>
+            <div class="grid-inputs">
+                <div class="input-box disabled-class"><span>প্রাক (মোট ২৪)</span><input type="number" id="prak" inputmode="numeric" placeholder="০"></div>
+                <div class="input-box disabled-class"><span>১ম শ্রেণী (মোট ২৮)</span><input type="number" id="class1" inputmode="numeric" placeholder="০"></div>
+                <div class="input-box disabled-class"><span>২য় শ্রেণী (মোট ৩০)</span><input type="number" id="class2" inputmode="numeric" placeholder="০"></div>
+                <div class="input-box active-class"><span>৩য় শ্রেণী (মোট ২৯)</span><input type="number" id="class3" inputmode="numeric" placeholder="০"></div>
+                <div class="input-box active-class"><span>৪র্থ শ্রেণী (মোট ২২)</span><input type="number" id="class4" inputmode="numeric" placeholder="০"></div>
+                <div class="input-box active-class"><span>৫ম শ্রেণী (মোট ৪৮)</span><input type="number" id="class5" inputmode="numeric" placeholder="০"></div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn-primary" onclick="generateFullReport()">১. সারাদিনের রিপোর্ট তৈরি করুন</button>
+                <button class="btn-orange" onclick="generateAfterBreakReport()">২. বিরতির পরের রিপোর্ট তৈরি করুন</button>
+            </div>
+        </div>
+
+        <div class="card" id="report-card" style="display: none;">
+            <label id="report-title-label">তৈরিকৃত রিপোর্ট:</label>
+            <textarea id="report-output" readonly></textarea>
+            <button class="btn-success" onclick="copyReport()">রিপোর্ট কপি করুন</button>
+        </div>
+
+        <button class="btn-app-switch" onclick="switchInterface('teacher')">👨‍🏫 দৈনিক শিক্ষক উপস্থিতি অ্যাপ ওপেন করুন ➡️</button>
+    </div>
+</div>
+
+
+<div id="teacherAppSection" style="display: none;">
+    <div class="report-nav" id="reportNavbar">
+        <button class="nav-btn btn-back" onclick="showInputForm()">← ফিরে যান</button>
+        <button class="nav-btn btn-download-jpg" onclick="triggerShareOrPopup()">📤 রিপোর্ট শেয়ার / সেভ করুন</button>
+    </div>
+    
+    <div id="inputFormSection">
+        <div class="app-bar" style="background: linear-gradient(135deg, #091a44 0%, #102a6b 100%);">
+            বগইর স. প্রা. বিদ্যালয়
+            <span style="color: #ffc13b;">দৈনিক শিক্ষক উপস্থিতি রিপোর্ট ফরম্যাটার</span>
+        </div>
+        
+        <div class="main-container">
+            <div class="card">
+                <div class="section-banner">বিদ্যালয়ের সাধারণ তথ্য</div>
+                <div class="input-group" style="margin-bottom:12px;">
+                    <label>ক্লাস্টারের নাম:</label>
+                    <input type="text" id="inpCluster" value="আশুগঞ্জ">
+                </div>
+                <div class="input-group" style="margin-bottom:12px;">
+                    <label>বিদ্যালয়ের নাম:</label>
+                    <input type="text" id="inpSchoolName" value="বগইর সরকারি প্রাথমিক বিদ্যালয়">
+                </div>
+                <div class="input-group">
+                    <label>তারিখ:</label>
+                    <input type="date" id="inpDate">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-banner">উপস্থিতি ও ছুটির বিবরণ</div>
+                <div class="form-group"><label>অনুমোদিত শিক্ষক পদ:</label><input type="number" id="inpApproved" inputmode="numeric" value="0"></div>
+                <div class="form-group"><label>কর্মরত শিক্ষক সংখ্যা:</label><input type="number" id="inpWorking" inputmode="numeric" value="0"></div>
+                <div class="form-group"><label>সকাল ৯.০০টায় উপস্থিত শিক্ষক সংখ্যা:</label><input type="number" id="inpPresent" inputmode="numeric" value="0"></div>
+                <div class="form-group"><label>ক. নৈমিত্তিক ছুটিতে থাকা শিক্ষকের সংখ্যা:</label><input type="number" id="inpCL" inputmode="numeric" value="0"></div>
+                <div class="form-group"><label>খ. অনুমোদিত অন্যান্য ছুটি:</label><input type="number" id="inpOther" inputmode="numeric" value="0"></div>
+                <div class="form-group"><label>গ. প্রশিক্ষণ, সাময়িক বরখাস্ত, সংযুক্ত:</label><input type="number" id="inpSuspended" inputmode="numeric" value="0"></div>
+                <div class="form-group"><label>বিনা অনুমতিতে অনুপস্থিত সংখ্যা:</label><input type="number" id="inpUnauthorized" inputmode="numeric" value="0"></div>
+                <div class="form-group"><label>অনুপস্থিত শিক্ষকের নাম (যদি থাকে):</label><textarea id="inpUnauthorizedNames" rows="2" placeholder="যেমন: জনাব আলী"></textarea></div>
+            </div>
+
+            <div class="card">
+                <div class="section-banner">মিডিয়া এটাচমেন্ট (ঐচ্ছিক)</div>
+                <div class="form-group"><label>হাজিরা খাতার ছবি:</label><input type="file" id="inpAttendanceSheet" accept="image/*"></div>
+                <div class="form-group"><label>প্রধান শিক্ষকের স্বাক্ষর:</label><input type="file" id="inpSignature" accept="image/*"></div>
+                
+                <button class="btn-success" style="width:100%; margin-top:10px;" onclick="processAndBuildReport()">📋 কালারফুল রিপোর্ট তৈরি করুন</button>
+            </div>
+            
+            <button class="btn-app-switch" style="background:#7f8c8d; border-color:#bdc3c7; color:#fff;" onclick="switchInterface('student')">⬅️ শিক্ষার্থী উপস্থিতি অ্যাপে ফিরুন</button>
+        </div>
+    </div>
+
+    <div id="reportCardContainer">
+        <div id="captureTarget" style="background: #ffffff; padding: 10px;">
+            <div class="official-border-box">
+                <div class="official-header-banner">বিদ্যালয়ে দৈনিক উপস্থিতির তথ্য</div>
+                
+                <div class="meta-container">
+                    <div><strong>বিদ্যালয়:</strong> <span id="lblSchool" class="school-3d-title"></span></div>
+                    <div><strong>ক্লাস্টার:</strong> <span id="lblCluster"></span></div>
+                    <div><strong>তারিখ:</strong> <span id="lblDate"></span></div>
+                </div>
+                
+                <table class="official-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">অনুমোদিত পদ</th>
+                            <th style="width: 15%;">কর্মরত শিক্ষক</th>
+                            <th style="width: 15%;">৯.০০টায় উপস্থিত</th>
+                            <th style="width: 35%;">অনুমোদিত ছুটি / অন্যান্য</th>
+                            <th style="width: 20%;">বিনা অনুমতিতে অনুপস্থিত</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span id="valApproved" class="badge-value badge-neutral"></span></td>
+                            <td><span id="valWorking" class="badge-value badge-neutral"></span></td>
+                            <td><span id="valPresent" class="badge-value badge-success"></span></td>
+                            <td style="padding: 0; text-align: left;">
+                                <table style="width: 100%; border-collapse: collapse; margin: -1px;">
+                                    <tr>
+                                        <td class="text-left" style="border:none; border-bottom:1px solid #f3cbd7;">ক. নৈমিত্তিক ছুটি</td>
+                                        <td style="border:none; border-left:1px solid #f3cbd7; border-bottom:1px solid #f3cbd7; width:25%; font-weight:bold; background:#fff0f3;"><span id="valCL"></span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-left" style="border:none; border-bottom:1px solid #f3cbd7;">খ. অন্যান্য ছুটি</td>
+                                        <td style="border:none; border-left:1px solid #f3cbd7; border-bottom:1px solid #f3cbd7; font-weight:bold; text-align:center;"><span id="valOther"></span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-left" style="border:none;">গ. প্রশিক্ষণ/সংযুক্ত</td>
+                                        <td style="border:none; border-left:1px solid #f3cbd7; font-weight:bold; text-align:center;"><span id="valSuspended"></span></td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td style="text-align: left; vertical-align: top; font-size: 12px;">
+                                <div>সংখ্যা: <span id="valUnauthorized" class="badge-value badge-alert" style="font-size:12px; padding:2px 6px;"></span></div>
+                                <div id="valUnauthorizedNamesContainer" style="margin-top: 5px; border-top: 1px dashed #e1b1c1; padding-top: 4px; display: none;">
+                                    <strong>নাম:</strong> <span id="valUnauthorizedNames" style="color: #c2185b;"></span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="bottom-row-container">
+                    <div class="attendance-sheet-box" id="attendanceSheetDisplayBox">
+                        <div style="font-size:11px; font-weight:bold; color:#d81b60; margin-bottom:3px;">📷 সংযুক্ত হাজিরা খাতা:</div>
+                        <div id="attendanceSheetImgContainer"></div>
+                    </div>
+                    <div class="signature-section">
+                        <div class="sig-container-box" id="sigContainerDisplay"></div>
+                        <div class="sig-line">প্রধান শিক্ষকের সিল ও স্বাক্ষর</div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-text-zone">
+                <span>টুলস ডেভলপার: মোঃ তাফাজ্জল হোসেন, প্রধান শিক্ষক (ভারপ্রাপ্ত)</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="imageModal" class="popup-modal">
+    <div class="popup-content">
+        <p style="font-family:sans-serif; color:#102a6b; font-weight:bold; font-size:14px; margin-bottom:12px; line-height:1.4;">
+        📢 নিচে আপনার কালারফুল রিপোর্ট তৈরি হয়েছে।<br>
+        <span style="color:#e67e22;">গ্যালারিতে সেভ করার নিয়ম:</span> ছবির ওপর আঙুল দিয়ে ২ সেকেন্ড চেপে ধরে (Long Press) রাখুন, তারপর **"Save Image"** বা **"Download Image"** সিলেক্ট করুন। অথবা একটি পরিষ্কার স্ক্রিনশট নিয়ে নিন।
+        </p>
+        <div id="popupImgHolder" style="margin:10px 0;"></div>
+        <button class="popup-close" onclick="closePopupModal()">✕ পপআপ বন্ধ করুন</button>
+    </div>
+</div>
+
+<div id="toast" class="toast">রিপোর্টটি কপি হয়েছে!</div>
+
+<script>
+    // অটো আজকের তারিখ সেট করা
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    let mm = today.getMonth() + 1; let dd = today.getDate();
+    if (dd < 10) dd = '0' + dd; if (mm < 10) mm = '0' + mm;
+    document.getElementById('report-date').value = yyyy + '-' + mm + '-' + dd;
+    document.getElementById('inpDate').value = yyyy + '-' + mm + '-' + dd;
+
+    function switchInterface(appType) {
+        if(appType === 'teacher') {
+            document.getElementById('studentAppSection').style.display = 'none';
+            document.getElementById('teacherAppSection').style.display = 'block';
+        } else {
+            document.getElementById('studentAppSection').style.display = 'block';
+            document.getElementById('teacherAppSection').style.display = 'none';
+        }
+    }
+
+    function convertToBengaliDigits(num) {
+        if(num === undefined || num === null || num === '') return '০';
+        var b = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        return num.toString().replace(/\d/g, function(d) { return b[d]; });
+    }
+
+    function getFormattedDate(id) {
+        var dInput = document.getElementById(id).value;
+        if(!dInput) return "";
+        var p = dInput.split('-');
+        return convertToBengaliDigits(p[2]) + '/' + convertToBengaliDigits(p[1]) + '/' + convertToBengaliDigits(p[0]);
+    }
+
+    /* ---------------- শিক্ষার্থী রিপোর্ট ফাংশনসমূহ ---------------- */
+    function generateFullReport() {
+        var dateStr = getFormattedDate('report-date');
+        var pr = document.getElementById('prak').value;
+        var c1 = document.getElementById('class1').value;
+        var c2 = document.getElementById('class2').value;
+        var c3 = document.getElementById('class3').value;
+        var c4 = document.getElementById('class4').value;
+        var c5 = document.getElementById('class5').value;
+
+        var t = "বগইর সরকারি প্রাথমিক বিদ্যালয়\n" +
+                "তারিখ " + dateStr + "\n" +
+                "আজকের উপস্থিত শিক্ষার্থী\n" +
+                "প্রাক " + convertToBengaliDigits(pr) + "/২৪, ১ম " + convertToBengaliDigits(c1) + "/২৮, ২য় " + convertToBengaliDigits(c2) + "/৩০, ৩য় " + convertToBengaliDigits(c3) + "/২৯, ৪র্থ " + convertToBengaliDigits(c4) + "/২২, ৫ম " + convertToBengaliDigits(c5) + "/৪৮";
+
+        document.getElementById('report-output').value = t;
+        document.getElementById('report-title-label').innerText = "তৈরিকৃত সম্পূর্ণ রিপোর্ট:";
+        document.getElementById('report-card').style.display = 'block';
+    }
+
+    function generateAfterBreakReport() {
+        var dateStr = getFormattedDate('report-date');
+        var c3 = document.getElementById('class3').value;
+        var c4 = document.getElementById('class4').value;
+        var d5 = document.getElementById('class5').value;
+
+        var t = "বগইর সরকারি প্রাথমিক বিদ্যালয়\n" +
+                "তারিখ " + dateStr + "\n" +
+                "বিরতির পর আজকের উপস্থিতি রিপোর্ট\n" +
+                "৩য় " + convertToBengaliDigits(c3) + "/২৯, ৪র্থ " + convertToBengaliDigits(c4) + "/২২, ৫ম " + convertToBengaliDigits(d5) + "/৪৮";
+
+        document.getElementById('report-output').value = t;
+        document.getElementById('report-title-label').innerText = "তৈরিকৃত বিরতির পরের রিপোর্ট:";
+        document.getElementById('report-card').style.display = 'block';
+    }
+
+    function copyReport() {
+        var out = document.getElementById("report-output");
+        out.select();
+        out.setSelectionRange(0, 99999);
+        document.execCommand("copy");
+        var toast = document.getElementById("toast");
+        toast.style.display = "block";
+        setTimeout(function() { toast.style.display = "none"; }, 2000);
+    }
+
+    /* ---------------- শিক্ষক রিপোর্ট ফাংশনসমূহ ---------------- */
+    function processAndBuildReport() {
+        document.getElementById("lblSchool").innerText = document.getElementById("inpSchoolName").value || "নির্ধারিত নয়";
+        document.getElementById("lblCluster").innerText = document.getElementById("inpCluster").value || "নির্ধারিত নয়";
+        document.getElementById("lblDate").innerText = getFormattedDate('inpDate');
+        
+        document.getElementById("valApproved").innerText = convertToBengaliDigits(document.getElementById("inpApproved").value);
+        document.getElementById("valWorking").innerText = convertToBengaliDigits(document.getElementById("inpWorking").value);
+        document.getElementById("valPresent").innerText = convertToBengaliDigits(document.getElementById("inpPresent").value);
+        document.getElementById("valCL").innerText = convertToBengaliDigits(document.getElementById("inpCL").value);
+        document.getElementById("valOther").innerText = convertToBengaliDigits(document.getElementById("inpOther").value);
+        document.getElementById("valSuspended").innerText = convertToBengaliDigits(document.getElementById("inpSuspended").value);
+        document.getElementById("valUnauthorized").innerText = convertToBengaliDigits(document.getElementById("inpUnauthorized").value);
+        
+        const names = document.getElementById("inpUnauthorizedNames").value.trim();
+        if(names) {
+            document.getElementById("valUnauthorizedNames").innerText = names;
+            document.getElementById("valUnauthorizedNamesContainer").style.display = "block";
+        } else {
+            document.getElementById("valUnauthorizedNamesContainer").style.display = "none";
+        }
+        
+        const loadAtt = new Promise((resolve) => {
+            var input = document.getElementById("inpAttendanceSheet");
+            var box = document.getElementById("attendanceSheetDisplayBox");
+            var container = document.getElementById("attendanceSheetImgContainer");
+            container.innerHTML = "";
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var img = new Image(); img.src = e.target.result;
+                    img.onload = function() { container.appendChild(img); box.style.display = "block"; resolve(); };
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else { box.style.display = "none"; resolve(); }
+        });
+
+        const loadSig = new Promise((resolve) => {
+            var input = document.getElementById("inpSignature"); 
+            var container = document.getElementById("sigContainerDisplay"); 
+            container.innerHTML = ""; 
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var img = new Image(); img.src = e.target.result;
+                    img.onload = function() { container.appendChild(img); resolve(); };
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else { container.innerHTML = "<div style='height:30px;'></div>"; resolve(); }
+        });
+
+        Promise.all([loadAtt, loadSig]).then(() => {
+            document.getElementById("inputFormSection").style.display = "none"; 
+            document.getElementById("reportNavbar").style.display = "block"; 
+            document.getElementById("reportCardContainer").style.display = "block"; 
+        });
+    }
+    
+    function showInputForm() { 
+        document.getElementById("inputFormSection").style.display = "block"; 
+        document.getElementById("reportNavbar").style.display = "none"; 
+        document.getElementById("reportCardContainer").style.display = "none"; 
+    }
+    
+    function generateCanvasSecurely(callback) {
+        var targetElement = document.getElementById("captureTarget");
+        html2canvas(targetElement, { scale: 2, useCORS: true, allowTaint: true }).then(canvas => { callback(canvas); });
+    }
+
+    function triggerShareOrPopup() {
+        generateCanvasSecurely(function(canvas) {
+            canvas.toBlob(function(blob) {
+                var file = new File([blob], "shikhok_uposthiti.jpg", { type: "image/jpeg" });
+                
+                // অ্যাপের ভেতরে সিস্টেম শেয়ার চেষ্টা করবে, ব্যর্থ হলে নিরাপদ পপআপ মোডাল চালু হবে
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    navigator.share({
+                        files: [file],
+                        title: 'শিক্ষক উপস্থিতি রিপোর্ট',
+                        text: 'বগইর সরকারি প্রাথমিক বিদ্যালয়ের আজকের শিক্ষক উপস্থিতি রিপোর্ট।'
+                    }).catch(function() {
+                        openImageModal(canvas);
+                    });
+                } else {
+                    openImageModal(canvas);
+                }
+            }, 'image/jpeg', 0.95);
+        });
+    }
+
+    function openImageModal(canvas) {
+        var imgData = canvas.toDataURL('image/jpeg', 0.95);
+        var holder = document.getElementById("popupImgHolder");
+        holder.innerHTML = '<img src="' + imgData + '" style="width:100%; max-width:600px; border:2px solid #102a6b; border-radius:8px; display:inline-block;"/>';
+        document.getElementById("imageModal").style.display = "block";
+    }
+
+    function closePopupModal() {
+        document.getElementById("imageModal").style.display = "none";
+    }
+</script>
+
+</body>
+</html>
