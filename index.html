@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বিদ্যালয় ড্যাশবোর্ড</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: #f4f6f9;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* উপরস্থ টপ বার (থ্রি-লাইন এবং স্কুলের নাম) */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            background-color: #1a365d;
+            color: white;
+            padding: 10px 15px;
+            height: 65px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        /* থ্রি-লাইন (Hamburger) মেনু বাটন */
+        .menu-toggle {
+            background-color: #2b6cb0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 14px;
+            font-size: 20px;
+            cursor: pointer;
+            margin-right: 15px;
+            transition: background 0.2s;
+        }
+
+        .menu-toggle:active {
+            background-color: #4299e1;
+        }
+
+        /* স্কুলের নাম ও ঠিকানা টেক্সট */
+        .school-header-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .school-header-info .school-name {
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 0.3px;
+        }
+
+        .school-header-info .school-location {
+            font-size: 12px;
+            color: #cbd5e0;
+            margin-top: 1px;
+        }
+
+        /* মূল কন্টেন্ট এরিয়া */
+        .main-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: calc(100% - 65px);
+        }
+
+        /* বাম পাশের সাইডবার মেনু */
+        .sidebar {
+            position: absolute;
+            top: 0;
+            left: -280px; /* শুরুতে হাইড থাকবে */
+            width: 280px;
+            height: 100%;
+            background-color: #2d3748;
+            color: white;
+            transition: left 0.3s ease;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.3);
+        }
+
+        /* মেনু আনহাইড হলে এই ক্লাসটি যোগ হবে */
+        .sidebar.open {
+            left: 0;
+        }
+
+        /* মেনুর আইটেম বা লিংকগুলোর স্টাইল */
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e0;
+            padding: 15px 20px;
+            text-decoration: none;
+            font-size: 16px;
+            border-bottom: 1px solid #4a5568;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .menu-item:active, .menu-item.active {
+            background-color: #3182ce;
+            color: white;
+        }
+
+        /* ডেভলপার ইনফো সেকশন */
+        .developer-info {
+            margin-top: auto; /* এটিকে মেনুর একদম নিচে ঠেলে দেবে */
+            padding: 15px 20px;
+            background-color: #1a202c;
+            border-top: 1px solid #4a5568;
+            font-size: 13px;
+            color: #a0aec0;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .developer-info .name {
+            color: #ecc94b;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 2px;
+        }
+
+        /* ক্লোজ বাটন স্টাইল */
+        .close-dashboard-btn {
+            background-color: #e53e3e;
+            color: white;
+            border-bottom: none;
+        }
+
+        .close-dashboard-btn:active {
+            background-color: #9b2c2c;
+        }
+
+        /* ডার্ক ওভারলে (মেনু খুললে ব্যাকগ্রাউন্ড হালকা কালো হওয়া) */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 80;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        /* ডান পাশের লাইভ ভিউ স্ক্রিন */
+        .view-panel {
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: #ffffff;
+        }
+
+        /* ইন-বিল্ট স্ক্রিন মেসেজ স্টাইল (সিকিউরিটি এরর ফিক্স করার জন্য) */
+        .internal-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .exit-screen {
+            background-color: #f7fafc;
+            display: none;
+            z-index: 20;
+        }
+
+        .reload-btn {
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <button class="menu-toggle" onclick="toggleSidebar(event)">☰</button>
+        <div class="school-header-info">
+            <span class="school-name">বগইর সরকারি প্রাথমিক বিদ্যালয়</span>
+            <span class="school-location">আশুগঞ্জ, ব্রাহ্মণবাড়িয়া।</span>
+        </div>
+    </div>
+
+    <div class="main-container">
+
+        <div class="overlay" id="screen-overlay" onclick="closeSidebar()"></div>
+
+        <div class="sidebar" id="app-sidebar">
+            <a class="menu-item" href="School_app.html" target="content-frame" onclick="setActive(this)">
+                📱 <span>School App</span>
+            </a>
+            <a class="menu-item" href="math.skills.record_10.html" target="content-frame" onclick="setActive(this)">
+                📊 <span>গণিত দক্ষতা রেকর্ড</span>
+            </a>
+            <a class="menu-item" href="tsdr_1.html" target="content-frame" onclick="setActive(this)">
+                📄 <span>TSDR ফাইল ১</span>
+            </a>
+            
+            <div class="developer-info">
+                <div>ডেভলপার</div>
+                <div class="name">মোঃ তাফাজ্জল হোসেন</div>
+                <div>আশুগঞ্জ, ব্রাহ্মণবাড়িয়া।</div>
+            </div>
+
+            <div class="menu-item close-dashboard-btn" onclick="closeDashboard()">
+                ❌ <span>ড্যাশবোর্ড বন্ধ করুন</span>
+            </div>
+        </div>
+
+        <div class="view-panel">
+            
+            <div class="internal-screen" id="welcome-screen">
+                <img src="https://img.icons8.com/clouds/100/000000/menu.png" alt="Menu Icon"/><br>
+                <h3 style="color:#4a5568;">ড্যাশবোর্ডে স্বাগতম!</h3>
+                <p style="font-size:14px; margin-top:10px; color:#718096;">উপরের বাম পাশের <b>☰ (থ্রি-লাইন)</b> বাটনে টাচ করে আপনার ফাইলগুলো ওপেন করুন।</p>
+            </div>
+
+            <div class="internal-screen exit-screen" id="exit-screen">
+                <img src="https://img.icons8.com/flat-round/100/000000/checkmark.png" alt="Success Icon"/><br>
+                <h2 style="color:#2d3748;">ড্যাশবোর্ডটি সফলভাবে বন্ধ হয়েছে</h2>
+                <p style="font-size:15px; margin-top:10px; color:#718096;">অ্যাপ্লিকেশন থেকে নিরাপদে প্রস্থান করা হয়েছে।</p>
+                <button class="reload-btn" onclick="window.location.reload();">🔄 পুনরায় প্রবেশ করুন</button>
+            </div>
+
+            <iframe name="content-frame" id="content-frame" src="about:blank"></iframe>
+        </div>
+
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('app-sidebar');
+        const overlay = document.getElementById('screen-overlay');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const exitScreen = document.getElementById('exit-screen');
+
+        // সাইডবার হাইড/আনহাইড করার ফাংশন
+        function toggleSidebar(event) {
+            event.stopPropagation();
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        // সাইডবার বন্ধ করার ফাংশন
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+        }
+
+        // ফাইলে টাচ করলে সেটি একটিভ হবে এবং মেনু হাইড হবে
+        function setActive(element) {
+            const allLinks = document.querySelectorAll('.menu-item');
+            allLinks.forEach(link => link.classList.remove('active'));
+            element.classList.add('active');
+            
+            // ফাইল লোড হওয়ার সময় স্বাগতম বা এক্সিট মেসেজ হাইড করে দেওয়া
+            welcomeScreen.style.display = 'none';
+            exitScreen.style.display = 'none';
+            
+            closeSidebar();
+        }
+
+        // ড্যাশবোর্ড ক্লোজ করার নিরাপদ সিস্টেম
+        function closeDashboard() {
+            if (confirm("আপনি কি নিশ্চিতভাবে ড্যাশবোর্ডটি বন্ধ করতে চান?")) {
+                closeSidebar();
+                // আইফ্রেমকে ব্ল্যাংক করা এবং এক্সিট স্ক্রিনটি সামনে আনা
+                document.getElementById('content-frame').src = "about:blank";
+                welcomeScreen.style.display = 'none';
+                exitScreen.style.display = 'flex';
+            }
+        }
+    </script>
+
+</body>
+</html>

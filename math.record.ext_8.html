@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গণিত দক্ষতা রেকর্ড ও প্রমোশন ড্যাশবোর্ড | বগইর সপ্রাবি</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, Arial; background: #f0f3f4; color: #2c3e50; margin: 0; padding: 0; overflow: hidden; }
+        .wrapper { display: block; position: relative; height: 100vh; width: 100vw; }
+        .top-navbar { height: 60px; background: #2c3e50; color: white; display: block; position: absolute; top:0; left:0; right:0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .menu-toggle { font-size: 24px; background: none; border: none; color: white; cursor: pointer; float: left; height: 60px; width: 50px; padding: 0; text-align: center; line-height: 60px; }
+        .menu-toggle:hover { background: #34495e; }
+        .school-header-block { float: left; height: 60px; display: inline-block; padding-left: 5px; box-sizing: border-box; }
+        .school-title { margin: 12px 0 0 0; font-size: 15px; font-weight: bold; color: #ffffff; line-height: 1.2; }
+        .school-subtitle { font-size: 11px; font-weight: normal; opacity: 0.85; display: block; margin-top: 2px; color: #ecf0f1; }
+        .sidebar { position: absolute; top: 60px; bottom: 0; left: 0; width: 320px; background: #ffffff; box-shadow: 2px 0 10px rgba(0,0,0,0.1); overflow-y: auto; transition: transform 0.3s ease; z-index: 90; padding: 15px; box-sizing: border-box; }
+        .sidebar.collapsed { transform: translateX(-320px); }
+        .main-content { position: absolute; top: 60px; bottom: 0; left: 320px; right: 0; padding: 15px; overflow-y: auto; transition: left 0.3s ease; box-sizing: border-box; }
+        .main-content.expanded { left: 0; }
+        h3 { text-align: center; margin: 0 0 15px 0; color: #34495e; font-size: 14px; border-bottom: 2px solid #ecf0f1; padding-bottom: 8px; font-weight: bold; }
+        .form-box { background: #ffffff; padding: 12px; border: 1px solid #bdc3c7; border-radius: 8px; margin-bottom: 15px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .full-width { grid-column: span 2; }
+        label { font-weight: bold; font-size: 12px; display: block; margin-top: 4px; color: #34495e; }
+        input, select { width: 100%; padding: 8px; margin: 4px 0; font-size: 13px; border: 1px solid #bdc3c7; border-radius: 6px; box-sizing: border-box; }
+        input:focus, select:focus { border-color: #3498db; outline: none; }
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+        .btn { width: 100%; padding: 10px; font-size: 12px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; text-align: center; }
+        .btn-add { background: #27ae60; color: white; grid-column: span 2; font-size: 14px; padding: 12px; }
+        .btn-add:hover { background: #219653; }
+        .btn-add:disabled { background: #bdc3c7; cursor: not-allowed; }
+        .btn-export { background: #2980b9; color: white; }
+        .btn-pdf { background: #d35400; color: white; }
+        .btn-blank { background: #8e44ad; color: white; }
+        .btn-blank-pdf { background: #16a085; color: white; }
+        .btn-clear { background: #c0392b; color: white; }
+        .btn-cancel { background: #7f8c8d; color: white; display: none; grid-column: span 2; }
+        .btn-sheet { background: #219653; color: white; grid-column: span 2; font-size: 13px; padding: 11px; text-decoration: none; border-radius: 6px; font-weight: bold; text-align: center; margin-top: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+        
+        .btn-backup { background: #34495e; color: white; }
+        .btn-import { background: #2c3e50; color: white; }
+        .file-input-wrapper { grid-column: span 2; position: relative; overflow: hidden; display: inline-block; }
+        
+        .promotion-box { background: #fffcf0; padding: 12px; border: 1px solid #f39c12; border-radius: 8px; margin-bottom: 15px; }
+        .btn-promo { background: #f39c12; color: white; font-size: 13px; padding: 10px; width: 100%; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; margin-top: 5px; }
+        .btn-promo:hover { background: #d35400; }
+        .filter-card { background: #fff; padding: 12px; border: 1px dashed #3498db; border-radius: 8px; margin-bottom: 15px; text-align: center; }
+        .filter-card label { display: block; font-size: 13px; margin-bottom: 6px; font-weight: bold; color: #2c3e50; }
+        .filter-card select { width: 100%; font-weight: bold; color: #2c3e50; }
+        .report-section { background: #ecf0f1; padding: 10px; border-radius: 8px; border: 1px solid #bdc3c7; }
+        .report-title { font-weight: bold; font-size: 13px; color: #2c3e50; text-align: center; margin-bottom: 8px; }
+        .report-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .report-row { background: white; padding: 8px; border-radius: 6px; border-left: 5px solid #ccc; }
+        .row-title { font-weight: bold; font-size: 12px; margin-bottom: 6px; display: block; }
+        .stat-buttons-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+        .stat-btn { padding: 8px 2px; font-size: 11px; font-weight: bold; color: white; border-radius: 4px; cursor: pointer; text-align: center; border: none; }
+        .table-container-box { background: white; border: 1px solid #dcdde1; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .table-box-fixed { max-height: calc(100vh - 120px); overflow: auto; background: white; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #dcdde1; padding: 12px 6px; text-align: center; font-size: 13px; }
+        th { background: #34495e; color: white; position: sticky; top: 0; z-index: 10; } 
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        tr:hover { background-color: #f1f2f6; }
+        .badge { padding: 4px 6px; border-radius: 6px; font-size: 11px; font-weight: bold; color: white; display: inline-block; }
+        .bg-success { background: #2ecc71; }
+        .bg-warning { background: #f1c40f; color: #2c3e50; }
+        .bg-danger { background: #e74c3c; }
+        .action-container { display: inline-block; white-space: nowrap; }
+        .action-btn { border: none; border-radius: 4px; cursor: pointer; color: white; font-weight: bold; vertical-align: middle; }
+        .edit-btn { background: #f39c12; padding: 8px 16px; font-size: 12px; margin-right: 4px; }
+        .edit-btn:hover { background: #d35400; }
+        .del-btn { background: #e74c3c; padding: 5px 8px; font-size: 10px; opacity: 0.85; }
+        .del-btn:hover { background: #c0392b; opacity: 1; }
+        .filter-status { background: #34495e; color: white; padding: 10px; font-size: 13px; border-radius: 6px; display: none; margin-bottom: 12px; font-weight: bold; }
+        .sync-status { text-align: center; font-weight: bold; font-size: 13px; color: #27ae60; background: #e8f8f5; padding: 6px; border-radius: 4px; border: 1px solid #2ecc71; margin-top: 5px; display: none; }
+        .developer-footer { text-align: center; margin-top: 20px; padding-top: 10px; border-top: 1px dashed #bdc3c7; font-size: 11px; color: #7f8c8d; }
+        .pdf-mode { padding: 0px !important; margin: 0px !important; background: white !important; width: 100% !important; max-width: 100% !important; box-shadow: none !important; }
+        .pdf-mode .table-box-fixed { max-height: none !important; overflow: visible !important; height: auto !important; border: none !important; }
+        .pdf-mode table { width: 100% !important; border-collapse: collapse; }
+        .pdf-mode th { background: #7f8c8d !important; color: white !important; font-weight: bold !important; }
+        .pdf-mode tr { page-break-inside: avoid !important; }
+        .pdf-mode thead { display: table-header-group !important; } 
+        .pdf-only-footer { display: none; width: 100%; margin-top: 30px; page-break-inside: avoid !important; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-320px); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { left: 0 !important; padding: 10px; }
+            .school-title { font-size: 14px; }
+            th, td { padding: 10px 4px; font-size: 12px; }
+            .edit-btn { padding: 6px 10px; font-size: 11px; }
+            .del-btn { padding: 4px 6px; font-size: 9px; }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<div class="wrapper" id="mainContainer">
+    <div class="top-navbar no-pdf">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="school-header-block">
+            <div class="school-title">বগইর সরকারি প্রাথমিক বিদ্যালয়</div>
+            <div class="school-subtitle">আশুগঞ্জ, 🇧🇩</div>
+        </div>
+    </div>
+    
+    <div class="sidebar no-pdf" id="mySidebar">
+        <h3>📊 তথ্য ইনপুট ও কন্ট্রোল প্যানেল</h3>
+        
+        <div class="form-box">
+            <input type="hidden" id="editIndex" value="-1">
+            <form id="mathForm" onsubmit="event.preventDefault(); saveRecord();">
+                <div class="form-grid">
+                    <div>
+                        <label for="r">রোল নম্বর:</label>
+                        <input type="number" id="r" name="roll" min="1" required placeholder="রোল...">
+                    </div>
+                    <div>
+                        <label for="c">শ্রেণি:</label>
+                        <select id="c" name="grade">
+                            <option value="৩য়">৩য়</option>
+                            <option value="৪র্থ">৪র্থ</option>
+                            <option value="৫ম">৫ম</option>
+                        </select>
+                    </div>
+                    <div class="full-width">
+                        <label for="n">শিক্ষार्थियों নাম (ঐচ্ছিক):</label>
+                        <input type="text" id="n" name="name" placeholder="নাম লিখুন...">
+                    </div>
+                    <div>
+                        <label for="a">যোগ (+):</label>
+                        <select id="a" name="add"><option value="দক্ষ">দক্ষ</option><option value="চলমান">চলমান</option><option value="অদক্ষ">অদক্ষ</option></select>
+                    </div>
+                    <div>
+                        <label for="s">বিয়োগ (-):</label>
+                        <select id="s" name="sub"><option value="দক্ষ">দক্ষ</option><option value="চলমান">চলমান</option><option value="অদক্ষ">অদক্ষ</option></select>
+                    </div>
+                    <div>
+                        <label for="m">গুণ (×):</label>
+                        <select id="m" name="mul"><option value="দক্ষ">দক্ষ</option><option value="চলমান">চলমান</option><option value="অদক্ষ">অদক্ষ</option></select>
+                    </div>
+                    <div>
+                        <label for="d">ভাগ (÷):</label>
+                        <select id="d" name="div"><option value="দক্ষ">দক্ষ</option><option value="চলমান">চলমান</option><option value="অদক্ষ">অদক্ষ</option></select>
+                    </div>
+                </div>
+                
+                <div id="syncStatus" class="sync-status">⏳ লাইভ গুগল শীটে ডাটা সেভ হচ্ছে...</div>
+
+                <div class="btn-grid">
+                    <button type="submit" class="btn btn-add" id="submitBtn">লিস্টে যোগ করুন</button>
+                    <button type="button" class="btn btn-export" onclick="exportToExcel(false)">Excel ফাইল</button>
+                    <button type="button" class="btn btn-pdf" onclick="exportToPDF(false)">PDF রিপোর্ট</button>
+                    <button type="button" class="btn btn-blank" onclick="exportToExcel(true)">ব্লাংক (Excel)</button>
+                    <button type="button" class="btn btn-blank-pdf" onclick="exportToPDF(true)">ব্লাংক (PDF)</button>
+                    
+                    <button type="button" class="btn btn-backup" onclick="exportBackupData()">ডাটা ব্যাকআপ (Export)</button>
+                    <div class="file-input-wrapper">
+                        <button type="button" class="btn btn-import" onclick="document.getElementById('importFile').click()">📂 ফাইল আপলোড (Import)</button>
+                        <input type="file" id="importFile" accept=".json, .txt" style="display:none;" onchange="importBackupData(this)">
+                    </div>
+
+                    <button type="button" class="btn btn-clear" onclick="clearAll()">সব মুছুন</button>
+                    <button type="button" class="btn btn-cancel" id="cancelBtn" onclick="resetForm()">বাতিল</button>
+                    <a href="https://docs.google.com/spreadsheets/d/1_Dk9G-dH-YejEo3HCZXjHGEPNiMdnPlLgohb4kk9_gc/edit" target="_blank" class="btn-sheet">
+                        📝 লাইভ গুগল শীট এডিটর উইন্ডো
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="promotion-box">
+            <h3>🎓 বছর শেষের প্রমোশন প্যানেল</h3>
+            <label for="promoFrom">কোন শ্রেণির প্রমোশন দিবেন?</label>
+            <select id="promoFrom">
+                <option value="৩য়">৩য় শ্রেণি</option>
+                <option value="৪র্থ">৪র্থ শ্রেণি</option>
+                <option value="৫ম">৫ম শ্রেণি (বিদায়/আর্কাইভ)</option>
+            </select>
+            
+            <label style="margin-top: 6px;">
+                <input type="checkbox" id="failRetention" checked style="width: auto; margin-right: 5px;"> 
+                যেকোনো একটিতে 'অদক্ষ' থাকলে ফেল (পুনরাবৃত্তি)
+            </label>
+
+            <button type="button" class="btn btn-promo" onclick="processClassPromotion()">প্রমোশন কার্যকর করুন ➔</button>
+        </div>
+
+        <div class="filter-card">
+            <label for="viewClass">🔍 শ্রেণি ভিত্তিক ফিল্টার করুন:</label>
+            <select id="viewClass" onchange="displayRecords()">
+                <option value="সব">সব শ্রেণি একত্রে</option>
+                <option value="৩য়">৩য় শ্রেণি</option>
+                <option value="৪র্থ">৪র্থ শ্রেণি</option>
+                <option value="৫ম">৫ম শ্রেণি</option>
+            </select>
+        </div>
+
+        <div class="report-section">
+            <div class="report-title">📊 ফিল্টার বোর্ড (ক্লিক করুন)</div>
+            <div class="report-grid">
+                <div class="report-row" style="border-left-color: #2ecc71;">
+                    <span class="row-title" style="color:#2ecc71;">🟢 দক্ষ শিক্ষার্থীর সংখ্যা</span>
+                    <div class="stat-buttons-container">
+                        <button class="stat-btn bg-success" onclick="filterTable('add', 'দক্ষ')">+ (<span id="s_ad">0</span>)</button>
+                        <button class="stat-btn bg-success" onclick="filterTable('sub', 'দক্ষ')">- (<span id="s_sd">0</span>)</button>
+                        <button class="stat-btn bg-success" onclick="filterTable('mul', 'দক্ষ')">× (<span id="s_md">0</span>)</button>
+                        <button class="stat-btn bg-success" onclick="filterTable('div', 'দক্ষ')">÷ (<span id="s_dd">0</span>)</button>
+                    </div>
+                </div>
+                <div class="report-row" style="border-left-color: #f1c40f;">
+                    <span class="row-title" style="color:#f39c12;">🟡 চলমান শিক্ষার্থীর সংখ্যা</span>
+                    <div class="stat-buttons-container">
+                        <button class="stat-btn bg-warning" onclick="filterTable('add', 'চলমান')">+ (<span id="s_ac">0</span>)</button>
+                        <button class="stat-btn bg-warning" onclick="filterTable('sub', 'চলমান')">- (<span id="s_sc">0</span>)</button>
+                        <button class="stat-btn bg-warning" onclick="filterTable('mul', 'চলমান')">× (<span id="s_mc">0</span>)</button>
+                        <button class="stat-btn bg-warning" onclick="filterTable('div', 'চলমান')">÷ (<span id="s_dc">0</span>)</button>
+                    </div>
+                </div>
+                <div class="report-row" style="border-left-color: #e74c3c;">
+                    <span class="row-title" style="color:#e74c3c;">🔴 অদক্ষ শিক্ষার্থীর সংখ্যা</span>
+                    <div class="stat-buttons-container">
+                        <button class="stat-btn bg-danger" onclick="filterTable('add', 'অদক্ষ')">+ (<span id="s_ao">0</span>)</button>
+                        <button class="stat-btn bg-danger" onclick="filterTable('sub', 'অদক্ষ')">- (<span id="s_so">0</span>)</button>
+                        <button class="stat-btn bg-danger" onclick="filterTable('mul', 'অদক্ষ')">× (<span id="s_mo">0</span>)</button>
+                        <button class="stat-btn bg-danger" onclick="filterTable('div', 'অদক্ষ')">÷ (<span id="s_do">0</span>)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="developer-footer">
+            <strong>কারিগরি সহায়তায়:</strong> মোঃ তাফাজ্জল হোসেন<br>প্রধান শিক্ষক (ভারপ্রাপ্ত), বগইর সপ্রাবি।
+        </div>
+    </div>
+
+    <div class="main-content" id="myMainContent">
+        <div id="filterIndicator" class="filter-status">
+            <span id="filterText"></span>
+            <button style="float:right; background:white; color:#2c3e50; border:none; padding:4px 8px; font-size:11px; border-radius:3px; cursor:pointer; font-weight:bold;" onclick="displayRecords()">ফিল্টার সরান</button>
+            <div style="clear:both;"></div>
+        </div>
+
+        <div id="pdfArea" class="table-container-box">
+            <div id="pdfHeader" style="display:none; text-align:center; margin-bottom:15px; padding: 10px;">
+                <h2 style="margin:0; font-size:22px; color:#2c3e50; font-weight: bold;">বগইর সরকারি প্রাথমিক বিদ্যালয়</h2>
+                <p style="margin:4px 0; font-size:14px; color:#555;">আশুগঞ্জ, ব্রাহ্মণবাড়িয়া</p>
+                <h3 style="border:none; margin: 6px 0; font-size:15px; color:#111; font-weight: bold;" id="pdfTitle">শিক্ষার্থীদের গাণিতিক দক্ষতা প্রতিবেদন</h3>
+                <hr style="border:0; border-top:2px solid #333; margin:5px 0;">
+            </div>
+
+            <div class="table-box-fixed" id="tableBox">
+                <table id="t">
+                    <thead>
+                        <tr>
+                            <th style="width: 6%;">ক্র:</th>
+                            <th style="width: 10%;">শ্রেণি</th>
+                            <th style="width: 10%;">রোল</th>
+                            <th style="text-align: left; padding-left: 15px;">শিক্ষার্থীর নাম</th>
+                            <th style="width: 11%;">যোগ</th>
+                            <th style="width: 11%;">বিয়োগ</th>
+                            <th style="width: 11%;">গুণ</th>
+                            <th style="width: 11%;">ভাগ</th>
+                            <th class="no-pdf" style="width: 18%;">অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+
+            <div id="pdfFooter" class="pdf-only-footer">
+                <table style="width:100%; border:none; margin-top:40px; background:none;">
+                    <tr style="background:none;">
+                        <td style="border:none; text-align:left; width:45%; font-size:13px; padding:0; color:#333; vertical-align: bottom;">
+                            ---------------------------------------<br>
+                            <strong>শ্রেণি শিক্ষকের স্বাক্ষর</strong>
+                        </td>
+                        <td style="border:none; text-align:right; width:55%; font-size:13px; line-height:1.6; padding:0; color:#333;">
+                            <strong>প্রতিবেদন ও কারিগরি সহায়তায়:</strong><br>
+                            <strong>মোঃ তাফাজ্জল হোসেন</strong><br>
+                            প্রধান শিক্ষক (ভারপ্রাপ্ত), বগইর সপ্রাবি।
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycby5He6tuI_VQcZei_KmrDI6CGjXNxwnaklouvUw5OIH7WJcShZKtNL2kA1R917LsP57gA/exec';
+
+    // ড্যাশবোর্ড ওপেন হওয়ামাত্রই গুগল শীটের লাইভ ডাটা স্বয়ংক্রিয়ভাবে লোড হবে
+    window.onload = function() { 
+        if(window.innerWidth <= 768) { toggleSidebar(); }
+        
+        // প্রথমে লোকাল মেমোরির ডাটা দেখাবে যেন স্ক্রিন ফাঁকা না থাকে
+        displayRecords(); 
+        
+        // এরপর ব্যাকগ্রাউন্ডে গুগল শীট থেকে রিয়েল-টাইম ডাটা নিয়ে এসে সিঙ্ক করবে
+        console.log("গুগল শীট থেকে লাইভ ডাটা লোড হচ্ছে...");
+        fetch(scriptURL + "?action=read", { method: 'GET' })
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.length > 0) {
+                    localStorage.setItem('math_records', JSON.stringify(data));
+                    displayRecords();
+                    console.log("লাইভ ডাটা সিঙ্ক সম্পন্ন হয়েছে!");
+                }
+            })
+            .catch(error => {
+                console.error("গুগল শীট থেকে লাইভ ডাটা লোড করতে সমস্যা হয়েছে:", error);
+            });
+    };
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById('mySidebar');
+        const mainContent = document.getElementById('myMainContent');
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('expanded');
+        if(window.innerWidth <= 768) { sidebar.classList.toggle('active'); }
+    }
+
+    function getBadge(val) {
+        if(!val || val === '---') return "";
+        if(val === 'দক্ষ') return `<span class="badge bg-success">দক্ষ</span>`;
+        if(val === 'চলমান') return `<span class="badge bg-warning">চলমান</span>`;
+        return `<span class="badge bg-danger">অদক্ষ</span>`;
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, 
+            tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+        );
+    }
+
+    function exportBackupData() {
+        let records = localStorage.getItem('math_records');
+        if(!records || JSON.parse(records).length === 0) {
+            alert('ব্যাকআপ নেওয়ার মতো কোনো ডাটা খুঁজে পাওয়া যায়নি!');
+            return;
+        }
+        let blob = new Blob([records], { type: 'text/plain;charset=utf-8;' });
+        let link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute("download", "bogair_gps_math_backup.txt");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function importBackupData(input) {
+        let file = input.files[0];
+        if (!file) return;
+
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let importedRecords = JSON.parse(e.target.result);
+                if (Array.isArray(importedRecords)) {
+                    if (confirm(`আপনি কি নিশ্চিত যে এই ফাইলের মোট ${importedRecords.length} টি রেকর্ড ইমপোর্ট করতে চান? (এটি পিসির বর্তমান লোকাল ডাটা রিপ্লেস করবে)`)) {
+                        localStorage.setItem('math_records', JSON.stringify(importedRecords));
+                        displayRecords();
+                        alert('অভিনন্দন! আপনার মোবাইল থেকে আনা ডাটা সফলভাবে পিসিতে আপলোড হয়েছে।');
+                    }
+                } else {
+                    alert('ভুল ফাইল ফরম্যাট! দয়া করে সঠিক ব্যাকআপ ফাইলটি আপলোড করুন।');
+                }
+            } catch (err) {
+                alert('ফাইলটি পড়া সম্ভব হয়নি। সঠিক ফাইল নির্বাচন করুন।');
+                console.error(err);
+            }
+            input.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function processClassPromotion() {
+        let currentClass = document.getElementById('promoFrom').value;
+        let isFailRetentionChecked = document.getElementById('failRetention').checked;
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        
+        let targetClassRecords = records.filter(item => item.grade === currentClass);
+        if(targetClassRecords.length === 0) {
+            alert(`দুঃখিত, ${currentClass} শ্রেণিতে প্রমোশন দেওয়ার মতো কোনো শিক্ষার্থীর রেকর্ড খুঁজে পাওয়া যায়নি।`);
+            return;
+        }
+
+        let confirmMsg = "";
+        if(currentClass === "৫ম") {
+            confirmMsg = `আপনি কি নিশ্চিতভাবে ৫ম শ্রেণির শিক্ষার্থীদের গ্রেজুয়েশন/আর্কাইভ করতে চান? এর ফলে ৫ম শ্রেণির সকল শিক্ষার্থীর ডাটা লোকাল লিস্ট থেকে মুছে যাবে।`;
+        } else {
+            let nextCls = currentClass === "৩য়" ? "৪র্থ" : "৫ম";
+            confirmMsg = `আপনি কি নিশ্চিতভাবে ${currentClass} শ্রেণির শিক্ষার্থীদের ${nextCls} শ্রেণিতে প্রমোশন দিতে চান?\n` + 
+                         (isFailRetentionChecked ? "*(যেকোনো এক নিয়মে 'অদক্ষ' থাকলে তারা স্বয়ংক্রিয়ভাবে আগের শ্রেণিতেই থেকে যাবে)*" : "");
+        }
+
+        if(!confirm(confirmMsg)) return;
+
+        let promotedCount = 0;
+        let retainedCount = 0;
+        let archivedCount = 0;
+
+        let updatedRecords = records.map(item => {
+            if (item.grade === currentClass) {
+                if(currentClass === "৫ম") {
+                    archivedCount++;
+                    return null;
+                }
+
+                let isFailing = (item.add === "অদক্ষ" || item.sub === "অদক্ষ" || item.mul === "অদক্ষ" || item.div === "অদক্ষ");
+                
+                if (isFailRetentionChecked && isFailing) {
+                    retainedCount++;
+                    return item; 
+                } else {
+                    promotedCount++;
+                    let nextClass = currentClass === "৩য়" ? "৪র্থ" : "৫ম";
+                    return { ...item, grade: nextClass };
+                }
+            }
+            return item;
+        }).filter(item => item !== null);
+
+        localStorage.setItem('math_records', JSON.stringify(updatedRecords));
+        displayRecords();
+
+        if(currentClass === "৫ম") {
+            alert(`সফলভাবে ৫ম শ্রেণির মোট ${archivedCount} জন শিক্ষার্থীর ডাটা বছর শেষে আর্কাইভ করা হয়েছে।`);
+        } else {
+            let nextCls = currentClass === "৩য়" ? "৪র্থ" : "৫ম";
+            alert(`শ্রেণি প্রমোশন সম্পন্ন হয়েছে!\n\n➔ ${nextCls} শ্রেণিতে প্রমোশন পেয়েছে: ${promotedCount} জন\n➔ অদক্ষতার কারণে ${currentClass} শ্রেণিতেই রয়ে গেছে (পুনরাবৃত্তি): ${retainedCount} জন।`);
+        }
+    }
+
+    function saveRecord() {
+        let r = document.getElementById('r').value.trim();
+        let c = document.getElementById('c').value;
+        let n = document.getElementById('n').value.trim();
+        if(!n || n === "undefined" || n === "") n = "---";
+        else n = escapeHTML(n);
+
+        let a = document.getElementById('a').value;
+        let s = document.getElementById('s').value;
+        let m = document.getElementById('m').value;
+        let d = document.getElementById('d').value;
+        let editIndex = parseInt(document.getElementById('editIndex').value);
+
+        if (!r || parseInt(r) <= 0) { alert('দয়া করে একটি সঠিক রোল নম্বর দিন'); return; }
+
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        
+        if (editIndex === -1) {
+            if(records.some(item => parseInt(item.roll) === parseInt(r) && item.grade === c)) {
+                alert('এই শ্রেণিতে এই রোল নম্বরটি ইতিমধ্যে তালিকায় আছে!');
+                return;
+            }
+            records.push({ roll: parseInt(r), grade: c, name: n, add: a, sub: s, mul: m, div: d });
+        } else {
+            records[editIndex] = { roll: parseInt(r), grade: c, name: n, add: a, sub: s, mul: m, div: d };
+        }
+
+        localStorage.setItem('math_records', JSON.stringify(records));
+        displayRecords();
+        sendToGoogleSheet(r, c, n, a, s, m, d);
+        resetForm();
+        if(window.innerWidth <= 768) { toggleSidebar(); }
+    }
+
+    function sendToGoogleSheet(roll, grade, name, add, sub, mul, div) {
+        let submitBtn = document.getElementById('submitBtn');
+        let syncStatus = document.getElementById('syncStatus');
+        submitBtn.disabled = true;
+        syncStatus.style.display = 'block';
+
+        let params = `?roll=${encodeURIComponent(roll)}&grade=${encodeURIComponent(grade)}&name=${encodeURIComponent(name)}&add=${encodeURIComponent(add)}&sub=${encodeURIComponent(sub)}&mul=${encodeURIComponent(mul)}&div=${encodeURIComponent(div)}`;
+
+        fetch(scriptURL + params, { method: 'GET', mode: 'no-cors' })
+            .then(response => {
+                submitBtn.disabled = false;
+                syncStatus.style.display = 'none';
+            })
+            .catch(error => {
+                console.error('লাইভ সিঙ্ক এরর:', error);
+                submitBtn.disabled = false;
+                syncStatus.style.display = 'none';
+            });
+    }
+
+    function displayRecords() {
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        document.getElementById('filterIndicator').style.display = 'none';
+        
+        records.forEach(item => {
+            if(!item.grade) item.grade = "৩য়";
+            if(!item.name || item.name === "undefined") item.name = "---";
+        });
+
+        records.sort((x, y) => {
+            let gX = x.grade || "৩য়";
+            let gY = y.grade || "৩য়";
+            if(gX !== gY) return gX.localeCompare(gY);
+            return parseInt(x.roll) - parseInt(y.roll);
+        });
+        localStorage.setItem('math_records', JSON.stringify(records));
+
+        let selectedClass = document.getElementById('viewClass').value;
+        let filteredRecords = selectedClass === "সব" ? records : records.filter(item => item.grade === selectedClass);
+        
+        calculateReport(filteredRecords);
+        renderTable(filteredRecords);
+    }
+
+    function calculateReport(records) {
+        let counts = { ad:0, ac:0, ao:0, sd:0, sc:0, so:0, md:0, mc:0, mo:0, dd:0, dc:0, do:0 };
+        records.forEach(item => {
+            if(item.add==='দক্ষ') counts.ad++; else if(item.add==='চলমান') counts.ac++; else if(item.add==='অদক্ষ') counts.ao++;
+            if(item.sub==='দক্ষ') counts.sd++; else if(item.sub==='চলমান') counts.sc++; else if(item.sub==='অদক্ষ') counts.so++;
+            if(item.mul==='দক্ষ') counts.md++; else if(item.mul==='চলমান') counts.mc++; else if(item.mul==='অদক্ষ') counts.mo++;
+            if(item.div==='দক্ষ') counts.dd++; else if(item.div==='চলমান') counts.dc++; else if(item.div==='অদক্ষ') counts.do++;
+        });
+        for (let key in counts) { 
+            let el = document.getElementById('s_' + key);
+            if(el) el.innerText = counts[key]; 
+        }
+    }
+
+    function renderTable(recordsList) {
+        let allRecords = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        let tbody = document.getElementById('tbody');
+        tbody.innerHTML = '';
+
+        recordsList.forEach(function(item) {
+            let actualIndex = allRecords.findIndex(ori => parseInt(ori.roll) === parseInt(item.roll) && ori.grade === item.grade);
+            tbody.innerHTML += `<tr>
+                <td>${actualIndex + 1}</td>
+                <td style="font-weight:bold; color:#34495e;">${item.grade}</td>
+                <td style="font-weight:bold; color:#2c3e50;">${item.roll}</td>
+                <td style="text-align:left; font-weight:bold; padding-left: 15px;">${item.name}</td>
+                <td>${getBadge(item.add)}</td>
+                <td>${getBadge(item.sub)}</td>
+                <td>${getBadge(item.mul)}</td>
+                <td>${getBadge(item.div)}</td>
+                <td class="no-pdf">
+                    <div class="action-container">
+                        <button class="action-btn edit-btn" onclick="editRecord(${actualIndex})">এডিট</button>
+                        <button class="action-btn del-btn" onclick="deleteRecord(${actualIndex})">মুছুন</button>
+                    </div>
+                </td>
+            </tr>`;
+        });
+    }
+
+    function filterTable(field, status) {
+        let selectedClass = document.getElementById('viewClass').value;
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        
+        let baseRecords = selectedClass === "সব" ? records : records.filter(item => item.grade === selectedClass);
+        let filtered = baseRecords.filter(item => item[field] === status);
+        
+        let symbols = { add: 'যোগ (+)', sub: 'বিয়োগ (-)', mul: 'গুণ (×)', div: 'ভাগ (÷)' };
+        document.getElementById('filterText').innerText = `ফিল্টার (${selectedClass}): ${symbols[field]} -> ${status} (${filtered.length} জন)`;
+        document.getElementById('filterIndicator').style.display = 'block';
+        
+        renderTable(filtered);
+    }
+
+    function editRecord(index) {
+        let records = JSON.parse(localStorage.getItem('math_records'));
+        let item = records[index];
+
+        document.getElementById('r').value = item.roll;
+        document.getElementById('c').value = item.grade;
+        document.getElementById('n').value = (item.name === "---" || item.name === "undefined") ? "" : item.name;
+        document.getElementById('a').value = item.add;
+        document.getElementById('s').value = item.sub;
+        document.getElementById('m').value = item.mul;
+        document.getElementById('d').value = item.div;
+        
+        document.getElementById('editIndex').value = index;
+        document.getElementById('submitBtn').innerText = 'আপডেট করুন';
+        document.getElementById('submitBtn').style.background = '#e67e22';
+        document.getElementById('cancelBtn').style.display = 'block';
+        
+        const sidebar = document.getElementById('mySidebar');
+        if(sidebar.classList.contains('collapsed')) { toggleSidebar(); }
+        document.getElementById('r').focus();
+    }
+
+    function resetForm() {
+        document.getElementById('r').value = '';
+        document.getElementById('n').value = '';
+        document.getElementById('a').value = 'দক্ষ';
+        document.getElementById('s').value = 'দক্ষ';
+        document.getElementById('m').value = 'দক্ষ';
+        document.getElementById('d').value = 'দক্ষ';
+        document.getElementById('editIndex').value = "-1";
+        document.getElementById('submitBtn').innerText = 'লিস্টে যোগ করুন';
+        document.getElementById('submitBtn').style.background = '#27ae60';
+        document.getElementById('cancelBtn').style.display = 'none';
+    }
+
+    function deleteRecord(index) {
+        if (confirm('আপনি কি নিশ্চিতভাবে এই রেকর্ডটি মুছে ফেলতে চান?')) {
+            let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+            records.splice(index, 1);
+            localStorage.setItem('math_records', JSON.stringify(records));
+            displayRecords();
+            resetForm();
+        }
+    }
+
+    function clearAll() {
+        if (confirm('আপনি কি নিশ্চিত যে সমস্ত লোকাল রেকর্ড মুছে ফেলবেন? (ক্লাউড ডাটাবেজ সুরক্ষিত থাকবে)')) {
+            localStorage.removeItem('math_records');
+            displayRecords();
+            resetForm();
+        }
+    }
+
+    function exportToExcel(isBlankSheet) {
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        if(!isBlankSheet && records.length === 0) { alert('ডাউনলোড করার মতো কোনো ডাটা নেই!'); return; }
+        
+        let htmlData = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"></head>
+        <body>
+        <table border="1">
+            <tr style="background:#7f8c8d; color:white; font-weight:bold;">
+                <th>Sl No</th><th>Class</th><th>Roll No</th><th>Student Name</th><th>Addition (+)</th><th>Subtraction (-)</th><th>Multiplication (x)</th><th>Division (/)</th>
+            </tr>`;
+        
+        if (isBlankSheet) {
+            let sl = 1;
+            ["৩য়", "৪র্থ", "৫ম"].forEach(cls => {
+                for(let i=1; i<=60; i++) {
+                    let match = records.find(r => r.grade === cls && parseInt(r.roll) === i);
+                    let nameStr = (match && match.name && match.name !== "---") ? match.name : "";
+                    htmlData += `<tr><td>${sl++}</td><td>${cls}</td><td>${i}</td><td>${nameStr}</td><td></td><td></td><td></td><td></td></tr>`;
+                }
+            });
+        } else {
+            records.forEach(function(item, index) {
+                htmlData += `<tr>
+                    <td>${index + 1}</td><td>${item.grade || "৩য়"}</td><td>${item.roll}</td><td>${item.name}</td><td>${item.add}</td><td>${item.sub}</td><td>${item.mul}</td><td>${item.div}</td>
+                </tr>`;
+            });
+        }
+
+        htmlData += `</table></body></html>`;
+        
+        let blob = new Blob(['\uFEFF' + htmlData], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        let link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute("download", isBlankSheet ? "blank_sheet_bogair_gps.xls" : "math_records_bogair_gps.xls");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function exportToPDF(isBlankSheetPDF) {
+        let records = localStorage.getItem('math_records') ? JSON.parse(localStorage.getItem('math_records')) : [];
+        let currentClass = document.getElementById('viewClass').value;
+        if(!isBlankSheetPDF && records.length === 0) { alert('পিডিএফ তৈরি করার মতো কোনো ডাটা নেই!'); return; }
+
+        let pdfArea = document.getElementById('pdfArea');
+        let tbody = document.getElementById('tbody');
+        let oldHTML = tbody.innerHTML;
+
+        if (isBlankSheetPDF) {
+            document.getElementById('pdfTitle').innerText = currentClass === "সব" ? "শিক্ষার্থীদের গাণিতিক মূল্যায়ন ব্লাংক শীট" : `শিক্ষার্থীদের গাণিতিক মূল্যায়ন ব্লাংক শীট (${currentClass} শ্রেণি)`;
+            tbody.innerHTML = '';
+            let sl = 1;
+            let classesToPrint = currentClass === "সব" ? ["৩য়", "৪র্থ", "৫ম"] : [currentClass];
+            
+            classesToPrint.forEach(cls => {
+                for(let i=1; i<=60; i++) {
+                    let match = records.find(r => r.grade === cls && parseInt(r.roll) === i);
+                    let nameStr = (match && match.name && match.name !== "---") ? match.name : "";
+                    tbody.innerHTML += `<tr>
+                        <td>${sl++}</td><td>${cls}</td><td>${i}</td><td style="text-align:left; padding-left:15px; font-weight:bold;">${nameStr}</td><td></td><td></td><td></td><td></td>
+                    </tr>`;
+                }
+            });
+        } else {
+            document.getElementById('pdfTitle').innerText = currentClass === "সব" ? "শিক্ষার্থীদের গাণিতিক দক্ষতা রিপোর্ট শীট" : `শিক্ষার্থীদের গাণিতিক দক্ষতা রিপোর্ট শীট (${currentClass} শ্রেণি)`;
+        }
+        
+        pdfArea.classList.add('pdf-mode');
+        document.getElementById('pdfHeader').style.display = 'block';
+        document.getElementById('pdfFooter').style.display = 'block';
+        
+        let noPdfElements = document.querySelectorAll('.no-pdf');
+        noPdfElements.forEach(el => el.style.display = 'none');
+
+        let opt = {
+            margin:       [12, 12, 15, 12], 
+            filename:     isBlankSheetPDF ? `Blank_Sheet_${currentClass}.pdf` : `Math_Report_${currentClass}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak:    { mode: ['css', 'legacy'] } 
+        };
+
+        html2pdf().set(opt).from(pdfArea).save().then(() => {
+            pdfArea.classList.remove('pdf-mode');
+            document.getElementById('pdfHeader').style.display = 'none';
+            document.getElementById('pdfFooter').style.display = 'none';
+            noPdfElements.forEach(el => el.style.display = '');
+            if(isBlankSheetPDF) { tbody.innerHTML = oldHTML; }
+            displayRecords(); 
+        }).catch(err => {
+            console.error(err);
+            tbody.innerHTML = oldHTML;
+            displayRecords();
+        });
+    }
+</script>
+
+</body>
+</html>
